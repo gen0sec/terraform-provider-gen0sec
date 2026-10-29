@@ -6,6 +6,7 @@ package provider
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"regexp"
 	"testing"
 
@@ -13,8 +14,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-// These need the catalogues to hold a managed WAF rule named "WP-01 Login",
-// an IDS threat class "recon", and fleet-ban sources "waf" and "geoip".
+// These need the catalogues to hold an IDS threat class "recon", fleet-ban
+// sources "waf" and "geoip", and a managed WAF rule named
+// GEN0SEC_TEST_MANAGED_WAF_RULE (default "WP-01 Login").
+
+func managedWafRuleName() string {
+	if v := os.Getenv("GEN0SEC_TEST_MANAGED_WAF_RULE"); v != "" {
+		return v
+	}
+	return "WP-01 Login"
+}
 
 func TestAccManagedWafRule(t *testing.T) {
 	ws := env(t, "GEN0SEC_TEST_WORKSPACE_ID")
@@ -25,7 +34,7 @@ func TestAccManagedWafRule(t *testing.T) {
 		return fmt.Sprintf(`
 data "gen0sec_managed_waf_rules" "wp" {
   workspace_id = %[1]q
-  name         = "WP-01 Login"
+  name         = %[3]q
 }
 
 resource "gen0sec_managed_waf_rule" "wp" {
@@ -33,7 +42,7 @@ resource "gen0sec_managed_waf_rule" "wp" {
   managed_rule_id = data.gen0sec_managed_waf_rules.wp.ids[0]
   enabled         = %[2]t
 }
-`, ws, enabled)
+`, ws, enabled, managedWafRuleName())
 	}
 
 	resource.Test(t, resource.TestCase{
@@ -46,8 +55,8 @@ resource "gen0sec_managed_waf_rule" "wp" {
 					resource.TestCheckResourceAttr("data.gen0sec_managed_waf_rules.wp", "rules.#", "1"),
 					resource.TestCheckResourceAttrPair(name, "id", "data.gen0sec_managed_waf_rules.wp", "ids.0"),
 					resource.TestCheckResourceAttr(name, "enabled", "true"),
-					resource.TestCheckResourceAttr(name, "name", "WP-01 Login"),
-					resource.TestCheckResourceAttr(name, "action", "block"),
+					resource.TestCheckResourceAttr(name, "name", managedWafRuleName()),
+					resource.TestCheckResourceAttrSet(name, "action"),
 					func(s *terraform.State) (err error) { path, err = itemPath("managed-waf-rules")(s, name); return err },
 				),
 			},

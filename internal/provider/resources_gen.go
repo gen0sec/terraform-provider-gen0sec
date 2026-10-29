@@ -21,6 +21,7 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_smart_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_smart_firewall_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_tags"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule"
@@ -32,6 +33,7 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_smart_firewall_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_waf_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_smart_firewall_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_tag"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rate_limit_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rule"
 )
@@ -126,6 +128,16 @@ func generatedResources() []func() resource.Resource {
 				PathParams: []string{"workspace_id"},
 				Writable:   []string{"action", "description", "enabled", "expires_at", "expression", "name", "order", "tags"},
 				Schema:     resource_smart_firewall_rule.SmartFirewallRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_tag.TagModel](crud.Spec{
+				TypeName:   "tag",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/tags",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/tags/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"color", "description", "name"},
+				Schema:     resource_tag.TagResourceSchema,
 			})
 		},
 		func() resource.Resource {
@@ -248,6 +260,15 @@ func generatedDataSources() []func() datasource.DataSource {
 				Items:    "rules",
 				Filters:  []string{"action", "enabled", "name", "tags"},
 				Schema:   datasource_smart_firewall_rules.SmartFirewallRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_tags.TagsModel](crud.DataSourceSpec{
+				TypeName: "tags",
+				Path:     "/management/v1/workspaces/{workspace_id}/tags",
+				Items:    "tags",
+				Filters:  []string{"name"},
+				Schema:   datasource_tags.TagsDataSourceSchema,
 			})
 		},
 		func() datasource.DataSource {
