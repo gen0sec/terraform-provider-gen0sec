@@ -23,8 +23,8 @@ func WafRulesDataSourceSchema(ctx context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"action": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Only rules with this action. One of `block`, `allow`, `challenge`, `content_scan`, `none`.",
-				MarkdownDescription: "Only rules with this action. One of `block`, `allow`, `challenge`, `content_scan`, `none`.",
+				Description:         "Only rules with this action. One of `block`, `allow`, `challenge`, `content_scan`, `none`, `ratelimit`.",
+				MarkdownDescription: "Only rules with this action. One of `block`, `allow`, `challenge`, `content_scan`, `none`, `ratelimit`.",
 			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
@@ -47,8 +47,8 @@ func WafRulesDataSourceSchema(ctx context.Context) schema.Schema {
 					Attributes: map[string]schema.Attribute{
 						"action": schema.StringAttribute{
 							Computed:            true,
-							Description:         "What happens to matching requests.",
-							MarkdownDescription: "What happens to matching requests.",
+							Description:         "What happens to matching requests. ratelimit is set by signal integrations only.",
+							MarkdownDescription: "What happens to matching requests. ratelimit is set by signal integrations only.",
 						},
 						"created_at": schema.StringAttribute{
 							Computed:            true,

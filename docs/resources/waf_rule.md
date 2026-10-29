@@ -37,8 +37,8 @@ resource "gen0sec_waf_rule" "office" {
 
 ### Required
 
-- `action` (String) What happens to matching requests. challenge and content_scan require a plan that includes them. One of `block`, `allow`, `challenge`, `content_scan`, `none`.
-- `expression` (String) Wirefilter expression matched against each HTTP request, e.g. http.request.path contains "/wp-admin". Checked against the WAF scheme; an invalid one is rejected with the parser's message.
+- `action` (String) What happens to matching requests. challenge and content_scan require a plan that includes them. ratelimit is set by signal integrations only: a rule that has it keeps it on replace, but neither a create nor a replace can switch a rule to it. One of `block`, `allow`, `challenge`, `content_scan`, `none`, `ratelimit`.
+- `expression` (String) Wirefilter expression matched against each HTTP request, e.g. http.request.path contains "/wp-admin". Checked against the WAF scheme when set or changed; an invalid one is rejected with the parser's message.
 - `name` (String) Name shown in the dashboard.
 - `workspace_id` (String) The workspace the rule belongs to.
 
@@ -46,8 +46,8 @@ resource "gen0sec_waf_rule" "office" {
 
 - `description` (String) Free-text note.
 - `enabled` (Boolean) Whether the rule applies.
-- `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.
-- `order` (Number) Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other custom rules, and an existing one keeps its place.
+- `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.
+- `order` (Number) Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other WAF rules (custom, rate-limit and AI-generated alike, as the dashboard appends), and an existing one keeps its place.
 - `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.
 
 ### Read-Only
