@@ -23,6 +23,25 @@ resource names its `workspace_id` (changing it replaces the resource). To apply 
 module per workspace; see `examples/two-workspaces`.
 `examples/complete` uses every resource in one workspace's configuration.
 
+## API key permissions
+
+The API key needs, for each resource type it manages, `read` to plan and
+`write` and `delete` to apply. Data sources need `read`.
+
+| Resources and data sources | Permissions |
+|---|---|
+| `gen0sec_access_rule`, `gen0sec_access_rule_list`, `gen0sec_continent` | `access_rules:read` / `:write` / `:delete` |
+| `gen0sec_waf_rule`, `gen0sec_waf_rate_limit_rule`, `gen0sec_managed_waf_rule` | `waf:read` / `:write` / `:delete` |
+| `gen0sec_smart_firewall_rule`, `gen0sec_managed_smart_firewall_rule` | `smart_firewall_rules:read` / `:write` / `:delete` |
+| `gen0sec_firewall_rule` | `firewall_rules:read` / `:write` / `:delete` |
+| `gen0sec_managed_ids_rule` | `ids_rules:read` / `:write` / `:delete` |
+| `gen0sec_managed_fleet_ban_source`, `gen0sec_fleet_ban_policy` | `fleet_bans:read` / `:write` (`:write` also deletes) |
+| `gen0sec_agents` | `agents:read` |
+| `gen0sec_tag` | `tags:read` / `:write` / `:delete` |
+
+A rule's `tags` need only the rule's own `write`, including for tags they
+create.
+
 ## Tags
 
 `tags` takes tag names, as the dashboard shows them. A name that no tag has
@@ -329,11 +348,15 @@ make docs          # uses OpenTofu; TF=terraform to use Terraform
 
 ## Releasing
 
-Push a `v*` tag (e.g. `v0.1.0`). The `release` workflow runs the tests, then
+Move the `Unreleased` entries in `CHANGELOG.md` under the new version, then
+push a `v*` tag (e.g. `v0.1.0`). The `release` workflow runs the tests, then
 goreleaser builds every platform, writes `SHA256SUMS` with the registry
 manifest, signs it with the `GPG_PRIVATE_KEY` / `GPG_PASSPHRASE` secrets and
 publishes the GitHub release, which the Terraform and OpenTofu registries pick
 up. The matching public key has to be on the registry account.
+
+The release notes are not generated from commits: edit the GitHub release and
+paste in the version's section of `CHANGELOG.md`.
 
 
 ## License
