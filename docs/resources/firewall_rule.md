@@ -59,7 +59,7 @@ resource "gen0sec_firewall_rule" "replies" {
 
 - `action` (String) What happens to matching packets. One of `allow`, `block`, `drop`, `reject`.
 - `direction` (String) Which traffic the rule sees. One of `ingress`, `egress`.
-- `ip_version` (Number) Address family: 4 or 6. source and destination must be of it.
+- `ip_version` (Number) Address family: 4 or 6. source and destination must be of it. One of `4`, `6`.
 - `name` (String) Name of the ruleset the rule belongs to: rules with the same name are one ruleset on the agent, evaluated at the lowest priority among them.
 - `workspace_id` (String) The workspace the rule belongs to.
 

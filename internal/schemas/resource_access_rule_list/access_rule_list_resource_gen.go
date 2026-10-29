@@ -82,6 +82,7 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "IDs of the access rules in the list, in canonical (lowercase) form. Leaving it out empties the list.",
 				Validators: []validator.Set{
 					setvalidator.SizeAtMost(10000),
+					setvalidator.ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), "must be a UUID in lowercase, as the API returns it")),
 				},
 			},
 			"slug": schema.StringAttribute{
@@ -113,6 +114,9 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The workspace the list belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+				},
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), "must be a UUID in lowercase, as the API returns it"),
 				},
 			},
 		},

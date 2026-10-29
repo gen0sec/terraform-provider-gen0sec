@@ -32,7 +32,7 @@ resource "gen0sec_access_rule_list" "scanners" {
 
 ### Required
 
-- `workspace_id` (String) The workspace the resource belongs to.
+- `workspace_id` (String) The workspace to list from.
 
 ### Optional
 
@@ -45,7 +45,7 @@ resource "gen0sec_access_rule_list" "scanners" {
 ### Read-Only
 
 - `ids` (List of String) The IDs of the access rules found, in the order of rules.
-- `rules` (Attributes List) The items on this page, oldest first. (see [below for nested schema](#nestedatt--rules))
+- `rules` (Attributes List) All matching rules, oldest first. (see [below for nested schema](#nestedatt--rules))
 
 <a id="nestedatt--rules"></a>
 ### Nested Schema for `rules`

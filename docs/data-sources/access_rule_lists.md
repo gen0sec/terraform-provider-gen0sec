@@ -29,7 +29,7 @@ output "edge_feed_slug" {
 
 ### Required
 
-- `workspace_id` (String) The workspace the resource belongs to.
+- `workspace_id` (String) The workspace to list from.
 
 ### Optional
 
@@ -43,7 +43,7 @@ output "edge_feed_slug" {
 ### Read-Only
 
 - `ids` (List of String) The IDs of the access rule lists found, in the order of lists.
-- `lists` (Attributes List) The items on this page, oldest first. (see [below for nested schema](#nestedatt--lists))
+- `lists` (Attributes List) All matching lists, oldest first. (see [below for nested schema](#nestedatt--lists))
 
 <a id="nestedatt--lists"></a>
 ### Nested Schema for `lists`

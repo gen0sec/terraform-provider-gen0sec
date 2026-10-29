@@ -14,12 +14,22 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_firewall_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_fleet_ban_policies"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_fleet_ban_sources"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_ids_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_smart_firewall_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_smart_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule_list"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_firewall_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_fleet_ban_policy"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_fleet_ban_source"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_ids_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_smart_firewall_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_waf_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_smart_firewall_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rate_limit_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rule"
@@ -55,6 +65,56 @@ func generatedResources() []func() resource.Resource {
 				PathParams: []string{"workspace_id"},
 				Writable:   []string{"action", "conn_state", "description", "destination", "destination_ports", "direction", "enabled", "expires_at", "ip_version", "name", "priority", "protocol", "source", "source_ports", "tags", "tcp_flags"},
 				Schema:     resource_firewall_rule.FirewallRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_fleet_ban_policy.FleetBanPolicyModel](crud.Spec{
+				TypeName:   "fleet_ban_policy",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/fleet-ban-policies",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/fleet-ban-policies/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"eligible", "min_agents", "source"},
+				Schema:     resource_fleet_ban_policy.FleetBanPolicyResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_managed_fleet_ban_source.ManagedFleetBanSourceModel](crud.Spec{
+				TypeName:   "managed_fleet_ban_source",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/managed-fleet-ban-sources",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/managed-fleet-ban-sources/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"enabled", "managed_source_id", "min_agents_override"},
+				Schema:     resource_managed_fleet_ban_source.ManagedFleetBanSourceResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_managed_ids_rule.ManagedIdsRuleModel](crud.Spec{
+				TypeName:   "managed_ids_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/managed-ids-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/managed-ids-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"enabled", "managed_rule_id", "tier_override"},
+				Schema:     resource_managed_ids_rule.ManagedIdsRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_managed_smart_firewall_rule.ManagedSmartFirewallRuleModel](crud.Spec{
+				TypeName:   "managed_smart_firewall_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/managed-smart-firewall-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/managed-smart-firewall-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"enabled", "managed_rule_id"},
+				Schema:     resource_managed_smart_firewall_rule.ManagedSmartFirewallRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_managed_waf_rule.ManagedWafRuleModel](crud.Spec{
+				TypeName:   "managed_waf_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/managed-waf-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/managed-waf-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"enabled", "managed_rule_id"},
+				Schema:     resource_managed_waf_rule.ManagedWafRuleResourceSchema,
 			})
 		},
 		func() resource.Resource {
@@ -124,6 +184,51 @@ func generatedDataSources() []func() datasource.DataSource {
 				Items:    "rules",
 				Filters:  []string{"action", "direction", "enabled", "name", "protocol", "tags"},
 				Schema:   datasource_firewall_rules.FirewallRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_fleet_ban_policies.FleetBanPoliciesModel](crud.DataSourceSpec{
+				TypeName: "fleet_ban_policies",
+				Path:     "/management/v1/workspaces/{workspace_id}/fleet-ban-policies",
+				Items:    "policies",
+				Filters:  []string{"eligible", "source"},
+				Schema:   datasource_fleet_ban_policies.FleetBanPoliciesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_managed_fleet_ban_sources.ManagedFleetBanSourcesModel](crud.DataSourceSpec{
+				TypeName: "managed_fleet_ban_sources",
+				Path:     "/management/v1/workspaces/{workspace_id}/managed-fleet-ban-sources",
+				Items:    "sources",
+				Filters:  []string{"enabled", "source"},
+				Schema:   datasource_managed_fleet_ban_sources.ManagedFleetBanSourcesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_managed_ids_rules.ManagedIdsRulesModel](crud.DataSourceSpec{
+				TypeName: "managed_ids_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/managed-ids-rules",
+				Items:    "rules",
+				Filters:  []string{"enabled", "name", "threat_class"},
+				Schema:   datasource_managed_ids_rules.ManagedIdsRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_managed_smart_firewall_rules.ManagedSmartFirewallRulesModel](crud.DataSourceSpec{
+				TypeName: "managed_smart_firewall_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/managed-smart-firewall-rules",
+				Items:    "rules",
+				Filters:  []string{"action", "enabled", "name"},
+				Schema:   datasource_managed_smart_firewall_rules.ManagedSmartFirewallRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_managed_waf_rules.ManagedWafRulesModel](crud.DataSourceSpec{
+				TypeName: "managed_waf_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/managed-waf-rules",
+				Items:    "rules",
+				Filters:  []string{"action", "enabled", "name"},
+				Schema:   datasource_managed_waf_rules.ManagedWafRulesDataSourceSchema,
 			})
 		},
 		func() datasource.DataSource {
