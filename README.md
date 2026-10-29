@@ -21,6 +21,7 @@ unless you set `endpoint`; see below for self-hosted installs. It holds only
 the connection: the organization is the API key's, and every workspace-level
 resource names its `workspace_id` (changing it replaces the resource). To apply the same policy to several workspaces, use a
 module per workspace; see `examples/two-workspaces`.
+`examples/complete` uses every resource in one workspace's configuration.
 
 ## Tags
 
