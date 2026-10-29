@@ -13,11 +13,13 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rule_lists"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_smart_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule_list"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_firewall_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_smart_firewall_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rate_limit_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rule"
@@ -43,6 +45,16 @@ func generatedResources() []func() resource.Resource {
 				PathParams: []string{"workspace_id"},
 				Writable:   []string{"description", "feed_action", "feed_family", "feed_format", "name", "rule_ids", "slug"},
 				Schema:     resource_access_rule_list.AccessRuleListResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_firewall_rule.FirewallRuleModel](crud.Spec{
+				TypeName:   "firewall_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/firewall-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/firewall-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"action", "conn_state", "description", "destination", "destination_ports", "direction", "enabled", "expires_at", "ip_version", "name", "priority", "protocol", "source", "source_ports", "tags", "tcp_flags"},
+				Schema:     resource_firewall_rule.FirewallRuleResourceSchema,
 			})
 		},
 		func() resource.Resource {
@@ -103,6 +115,15 @@ func generatedDataSources() []func() datasource.DataSource {
 				TypeName: "continent",
 				Path:     "/management/v1/continents/{code}",
 				Schema:   datasource_continent.ContinentDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_firewall_rules.FirewallRulesModel](crud.DataSourceSpec{
+				TypeName: "firewall_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/firewall-rules",
+				Items:    "rules",
+				Filters:  []string{"action", "direction", "enabled", "name", "protocol", "tags"},
+				Schema:   datasource_firewall_rules.FirewallRulesDataSourceSchema,
 			})
 		},
 		func() datasource.DataSource {
