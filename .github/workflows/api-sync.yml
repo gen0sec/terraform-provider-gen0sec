@@ -1,0 +1,38 @@
+# Opens (or updates) the PR for the api-sync branch, which carries
+# regenerated resource schemas for a new Gen0Sec release.
+#
+# Needs Settings -> Actions -> General -> "Allow GitHub Actions to create and
+# approve pull requests". The PR is opened with this workflow's token, which
+# does not trigger pull_request workflows; ci.yml runs on the branch push
+# instead, and its checks show on the PR.
+name: api-sync
+
+on:
+  push:
+    branches: [api-sync]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency: api-sync
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          title="$(printf '%s\n' "$MESSAGE" | head -n1)"
+          body="$(printf '%s\n' "$MESSAGE" | tail -n +3)"
+          pr="$(gh pr list -R "$REPO" --head api-sync --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$pr" ]; then
+            gh pr create -R "$REPO" --head api-sync --base main --title "$title" --body "$body"
+          else
+            gh pr edit "$pr" -R "$REPO" --title "$title" --body "$body"
+          fi

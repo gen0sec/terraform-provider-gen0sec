@@ -1,0 +1,211 @@
+# terraform-provider-gen0sec
+
+Terraform / OpenTofu provider for the Gen0Sec management API.
+
+```hcl
+provider "gen0sec" {
+  api_key = var.gen0sec_api_key   # or GEN0SEC_API_KEY
+}
+
+resource "gen0sec_access_rule" "block_scanner" {
+  workspace_id = "4f2a..."
+  type         = "ipv4"
+  value        = "203.0.113.0/24"
+  action       = "block"
+  description  = "scanner range"
+}
+```
+
+The provider talks to Gen0Sec's hosted service (`https://api.gen0sec.com`)
+unless you set `endpoint`; see below for self-hosted installs. It holds only
+the connection: the organization is the API key's, and every workspace-level
+resource names its `workspace_id` (changing it replaces the resource). To apply the same policy to several workspaces, use a
+module per workspace; see `examples/two-workspaces`.
+
+## Tags
+
+`tags` takes tag names, as the dashboard shows them. A name that no tag has
+yet is created as a workspace tag; an existing workspace or managed tag is
+reused. Order does not matter, and leaving `tags` out removes every tag from
+the rule (the tags themselves stay).
+
+```hcl
+resource "gen0sec_access_rule" "scanner" {
+  workspace_id = var.workspace_id
+  type         = "ipv4"
+  value        = "203.0.113.0/24"
+  action       = "block"
+  tags         = ["scanners", "edge"]
+}
+```
+
+## Finding rules
+
+`gen0sec_access_rules` lists a workspace's rules, filtered by any of `type`,
+`value`, `action`, `status` and `tags` (rules with all of them). It returns the
+full rules in `rules` and their IDs in `ids`, including rules made in the
+dashboard or by signal integrations.
+
+```hcl
+data "gen0sec_access_rules" "scanners" {
+  workspace_id = var.workspace_id
+  action       = "block"
+  tags         = ["scanners"]
+}
+
+resource "gen0sec_access_rule_list" "scanners" {
+  workspace_id = var.workspace_id
+  name         = "Scanners"
+  rule_ids     = data.gen0sec_access_rules.scanners.ids
+}
+```
+
+## Lists
+
+An access rule list groups rules and publishes them as their own threat feed
+(`/v1/threat/feeds/<slug>`), so each firewall can pull its own subset. Lists
+don't change what is enforced. `rule_ids` is the list's full membership:
+rules added to it in the dashboard show up as a change and are removed on the
+next apply.
+
+```hcl
+resource "gen0sec_access_rule" "blocked" {
+  for_each     = { scanner = "203.0.113.0/24", tor = "198.51.100.0/24" }
+  workspace_id = var.workspace_id
+  type         = "ipv4"
+  value        = each.value
+  action       = "block"
+  description  = each.key
+}
+
+resource "gen0sec_access_rule_list" "edge" {
+  workspace_id = var.workspace_id
+  name         = "Edge blocklist"   # slug: edge-blocklist, unless you set slug
+  feed_format  = "cisco"            # plain (default), cisco, checkpoint, nftables
+  rule_ids     = [for r in gen0sec_access_rule.blocked : r.id]
+}
+```
+
+Leave `slug` out and it is derived from the name on create and then kept,
+so renaming a list doesn't move its feed URL.
+
+`gen0sec_access_rule_lists` does the same for lists, filtered by `name`,
+`slug`, `feed_format`, `feed_family`, `feed_action` and `rule_ids` (lists
+containing all of those rules). Use it to reference a list made in the
+dashboard:
+
+```hcl
+data "gen0sec_access_rule_lists" "edge" {
+  workspace_id = var.workspace_id
+  name         = "Edge blocklist"
+}
+
+# data.gen0sec_access_rule_lists.edge.lists[0].slug, .ids[0], ...
+```
+
+## Continents
+
+A continent rule is one country rule per country, as in the dashboard.
+`gen0sec_continent` lists the countries (`AF`, `AN`, `AS`, `EU`, `NA`, `OC`,
+`SA`); it needs a plan with continent access rules. The list comes from the
+GeoIP data Gen0Sec classifies traffic with, so when it gains a country, the
+next plan adds a rule for it.
+
+```hcl
+data "gen0sec_continent" "europe" {
+  code = "EU"
+}
+
+resource "gen0sec_access_rule" "block_europe" {
+  for_each     = toset(data.gen0sec_continent.europe.countries)
+  workspace_id = var.workspace_id
+  type         = "country"
+  value        = each.value
+  action       = "block"
+}
+```
+
+## Plan limits
+
+On Gen0Sec's hosted service, creating a rule past your plan's limit fails
+with `plan_limit_reached`, and ASN rules or continents not in your plan with
+`plan_feature_missing`. Self-hosted installs have no limits.
+
+## Self-hosted installs
+
+Set `endpoint` to your Gen0Sec URL, the address you open the dashboard on. If
+it uses a certificate from a private CA, pass that CA as well:
+
+```hcl
+provider "gen0sec" {
+  endpoint       = "https://gen0sec.internal.example.com"  # or GEN0SEC_ENDPOINT
+  api_key        = var.gen0sec_api_key                      # or GEN0SEC_API_KEY
+  ca_certificate = file("internal-ca.pem")                  # or GEN0SEC_CA_CERTIFICATE (PEM content)
+}
+```
+
+The CA is trusted in addition to the system roots. Proxies are taken from
+`HTTPS_PROXY` / `NO_PROXY`.
+
+Import with `<workspace_id>/<id>`:
+
+```bash
+terraform import gen0sec_access_rule.block_scanner 4f2a.../9d3e...
+```
+
+## Layout
+
+- `internal/crud`: one generic create / read / update / delete / import
+  implementation shared by every resource. Create sends an `Idempotency-Key`;
+  update and delete send `If-Match` from the `version` attribute; a 404 on
+  read removes the resource from state so the next plan recreates it.
+- `internal/schemas` and `internal/provider/resources_gen.go`: the resource
+  schemas, kept in sync with the API by Gen0Sec. Don't edit them by hand;
+  changes there are overwritten.
+
+## Tests
+
+Acceptance tests apply real configurations against a running management API:
+
+```bash
+export TF_ACC=1
+export TF_ACC_TERRAFORM_PATH=$(which tofu)   # or terraform
+export TF_ACC_PROVIDER_NAMESPACE=hashicorp   # needed with OpenTofu
+export GEN0SEC_ENDPOINT=https://gen0sec.example.com
+export GEN0SEC_API_KEY=...
+export GEN0SEC_TEST_WORKSPACE_ID=...         # the key's workspace
+export GEN0SEC_TEST_STAGING_WORKSPACE_ID=... # a workspace the key is not bound to
+go test ./...
+```
+
+They cover create, import, in-place update, unsetting an optional field,
+drift from a dashboard edit, recreation after a dashboard delete, canonical
+form errors, the workspace scope check, tags (including dashboard tag edits
+and reordering) and continents, and assert an empty plan after every apply.
+
+Aliased providers need separate plugin processes, and `for_each` instances
+cannot be read by the in-process test harness, so both are covered by
+`scripts/e2e.sh`. It runs the
+real binary against the same API.
+
+## Docs
+
+`docs/` holds the Registry pages, generated from the schema, `templates/` and
+`examples/`. Regenerate after a schema change:
+
+```bash
+make docs          # uses OpenTofu; TF=terraform to use Terraform
+```
+
+## Releasing
+
+Push a `v*` tag (e.g. `v0.1.0`). The `release` workflow runs the tests, then
+goreleaser builds every platform, writes `SHA256SUMS` with the registry
+manifest, signs it with the `GPG_PRIVATE_KEY` / `GPG_PASSPHRASE` secrets and
+publishes the GitHub release, which the Terraform and OpenTofu registries pick
+up. The matching public key has to be on the registry account.
+
+
+## License
+
+Mozilla Public License 2.0, see [LICENSE](LICENSE).
