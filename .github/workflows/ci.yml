@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    # api-sync: its PR is opened by a workflow token, which does not trigger
+    # pull_request runs, so the branch push carries the checks.
+    branches: [main, api-sync]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - run: make test
+      - run: make build

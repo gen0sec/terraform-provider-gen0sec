@@ -1,0 +1,21 @@
+---
+page_title: "Gen0Sec Provider"
+description: |-
+  Manage Gen0Sec access rules and more as code.
+---
+
+# Gen0Sec Provider
+
+Manage [Gen0Sec](https://gen0sec.com) resources with Terraform or OpenTofu.
+
+The provider holds only the connection: the organization comes from the API
+key, and every workspace-level resource names its `workspace_id`. To manage
+several workspaces, use one provider alias (and API key) per workspace.
+
+Changes made in the Gen0Sec dashboard show up in `plan` and are put back on
+`apply`; a write never silently overwrites a change made elsewhere since
+Terraform last read the resource.
+
+{{ tffile "examples/provider/provider.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
