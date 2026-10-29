@@ -12,6 +12,7 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/crud"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rule_lists"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_agents"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_fleet_ban_policies"
@@ -168,6 +169,15 @@ func generatedDataSources() []func() datasource.DataSource {
 				Items:    "rules",
 				Filters:  []string{"action", "status", "tags", "type", "value"},
 				Schema:   datasource_access_rules.AccessRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_agents.AgentsModel](crud.DataSourceSpec{
+				TypeName: "agents",
+				Path:     "/management/v1/workspaces/{workspace_id}/agents",
+				Items:    "agents",
+				Filters:  []string{"hostname", "mode", "online", "status", "version"},
+				Schema:   datasource_agents.AgentsDataSourceSchema,
 			})
 		},
 		func() datasource.DataSource {
