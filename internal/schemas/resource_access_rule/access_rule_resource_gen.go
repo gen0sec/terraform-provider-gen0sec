@@ -61,14 +61,14 @@ func AccessRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"status": schema.StringAttribute{
 				Computed:            true,
-				Description:         "active, or inactive once expires_at has passed.",
-				MarkdownDescription: "active, or inactive once expires_at has passed.",
+				Description:         "active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.",
+				MarkdownDescription: "active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.",
 			},
 			"tags": schema.SetAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
-				Description:         "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.",
-				MarkdownDescription: "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.",
+				Description:         "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.",
+				MarkdownDescription: "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.",
 				Validators: []validator.Set{
 					setvalidator.SizeAtMost(64),
 				},

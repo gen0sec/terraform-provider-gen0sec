@@ -125,16 +125,53 @@ resource "gen0sec_access_rule" "block_europe" {
 }
 ```
 
+## WAF rules
+
+`gen0sec_waf_rule` matches HTTP requests with a Wirefilter expression;
+`gen0sec_waf_rate_limit_rule` counts the requests an expression matches per
+client and applies the action to a client over the limit (`requests` per
+`period` seconds, for `duration` seconds). Expressions are checked when you
+apply: an invalid one fails with the parser's message and nothing is
+created.
+
+```hcl
+resource "gen0sec_waf_rule" "wp_admin" {
+  workspace_id = var.workspace_id
+  name         = "Block wp-admin"
+  expression   = "http.request.path contains \"/wp-admin\""
+  action       = "block"
+}
+
+resource "gen0sec_waf_rate_limit_rule" "login" {
+  workspace_id = var.workspace_id
+  name         = "Login brute force"
+  expression   = "http.request.path eq \"/login\""
+  requests     = 5
+  period       = 60
+  duration     = 600
+  action       = "block"
+}
+```
+
+Rules run in `order`, lowest first; the managed rules you switched on run at
+100. Leave `order` out and a new rule goes after your others, and keeps
+whatever place it is moved to in the dashboard. Set it, and Terraform keeps
+it there. `enabled = false` keeps a rule without applying it.
+`gen0sec_waf_rules` and `gen0sec_waf_rate_limit_rules` list them, filtered by
+`name`, `action`, `enabled` and `tags`.
+
 ## Plan limits
 
 On Gen0Sec's hosted service, creating a rule past your plan's limit fails
-with `plan_limit_reached`, and ASN rules or continents not in your plan with
-`plan_feature_missing`. Self-hosted installs have no limits.
+with `plan_limit_reached`, and ASN rules, continents, or the WAF `challenge`
+and `content_scan` actions not in your plan with `plan_feature_missing`.
+Self-hosted installs have no limits.
 
 ## Self-hosted installs
 
-Set `endpoint` to your Gen0Sec URL, the address you open the dashboard on. If
-it uses a certificate from a private CA, pass that CA as well:
+Set `endpoint` to your install's API host, the one its agents use (the API is
+served under `/management/v1` there). If it uses a certificate from a private
+CA, pass that CA as well:
 
 ```hcl
 provider "gen0sec" {
@@ -147,7 +184,9 @@ provider "gen0sec" {
 The CA is trusted in addition to the system roots. Proxies are taken from
 `HTTPS_PROXY` / `NO_PROXY`.
 
-Import with `<workspace_id>/<id>`:
+## Import
+
+Every resource is imported with `<workspace_id>/<id>`:
 
 ```bash
 terraform import gen0sec_access_rule.block_scanner 4f2a.../9d3e...
@@ -172,6 +211,7 @@ export TF_ACC=1
 export TF_ACC_TERRAFORM_PATH=$(which tofu)   # or terraform
 export TF_ACC_PROVIDER_NAMESPACE=hashicorp   # needed with OpenTofu
 export GEN0SEC_ENDPOINT=https://gen0sec.example.com
+export GEN0SEC_CA_CERTIFICATE=$(cat ca.pem)  # only for a private CA
 export GEN0SEC_API_KEY=...
 export GEN0SEC_TEST_WORKSPACE_ID=...         # the key's workspace
 export GEN0SEC_TEST_STAGING_WORKSPACE_ID=... # a workspace the key is not bound to

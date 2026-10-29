@@ -67,8 +67,8 @@ func AccessRulesDataSourceSchema(ctx context.Context) schema.Schema {
 						},
 						"status": schema.StringAttribute{
 							Computed:            true,
-							Description:         "active, or inactive once expires_at has passed.",
-							MarkdownDescription: "active, or inactive once expires_at has passed.",
+							Description:         "active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.",
+							MarkdownDescription: "active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.",
 						},
 						"tags": schema.SetAttribute{
 							ElementType:         types.StringType,
@@ -114,8 +114,8 @@ func AccessRulesDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"status": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Only active or only expired rules. One of `active`, `inactive`.",
-				MarkdownDescription: "Only active or only expired rules. One of `active`, `inactive`.",
+				Description:         "Only active or only inactive (expired or switched off) rules. One of `active`, `inactive`.",
+				MarkdownDescription: "Only active or only inactive (expired or switched off) rules. One of `active`, `inactive`.",
 			},
 			"tags": schema.SetAttribute{
 				ElementType:         types.StringType,

@@ -37,7 +37,7 @@ resource "gen0sec_access_rule_list" "scanners" {
 ### Optional
 
 - `action` (String) Only rules with this action. One of `block`, `allow`.
-- `status` (String) Only active or only expired rules. One of `active`, `inactive`.
+- `status` (String) Only active or only inactive (expired or switched off) rules. One of `active`, `inactive`.
 - `tags` (Set of String) Only rules with all of these tags (names).
 - `type` (String) Only rules of this type. One of `ipv4`, `ipv6`, `asn`, `country`.
 - `value` (String) Only rules with this value, in canonical form (e.g. 203.0.113.0/24, AS13335, US).
@@ -58,7 +58,7 @@ Read-Only:
 - `expires_at` (String) When the rule stops applying, in UTC (2026-12-31T23:59:59Z). Absent means never.
 - `id` (String) Stable identifier. Never changes on update.
 - `rule_ref` (String) Set when the rule is managed by a signal integration rather than created directly.
-- `status` (String) active, or inactive once expires_at has passed.
+- `status` (String) active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.
 - `tags` (Set of String) Names of the tags on the rule, sorted. Absent when there are none.
 - `type` (String) What value matches on.
 - `updated_at` (String) When the rule last changed (UTC).

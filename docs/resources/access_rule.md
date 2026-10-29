@@ -27,7 +27,7 @@ resource "gen0sec_access_rule" "office" {
   type         = "ipv4"
   value        = "198.51.100.0/24"
   action       = "allow"
-  expires_at   = "2027-01-01T00:00:00Z"
+  expires_at   = "2035-01-01T00:00:00Z"
 }
 
 # Every country of a continent, one rule each.
@@ -58,14 +58,14 @@ resource "gen0sec_access_rule" "oceania" {
 
 - `description` (String) Free-text note.
 - `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.
-- `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.
+- `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.
 
 ### Read-Only
 
 - `created_at` (String) When the rule was created (UTC).
 - `id` (String) Stable identifier. Never changes on update.
 - `rule_ref` (String) Set when the rule is managed by a signal integration rather than created directly.
-- `status` (String) active, or inactive once expires_at has passed.
+- `status` (String) active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.
 - `updated_at` (String) When the rule last changed (UTC).
 - `version` (Number) Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.
 

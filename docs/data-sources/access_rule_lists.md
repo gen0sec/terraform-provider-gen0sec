@@ -51,7 +51,7 @@ output "edge_feed_slug" {
 Read-Only:
 
 - `created_at` (String) When the list was created (UTC).
-- `description` (String)
+- `description` (String) Free-text note.
 - `feed_action` (String) Whether the feed publishes the list's block or allow rules by default.
 - `feed_family` (String) Default address family of the feed.
 - `feed_format` (String) Default feed format.

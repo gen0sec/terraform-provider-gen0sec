@@ -41,11 +41,11 @@ resource "gen0sec_access_rule_list" "edge" {
 
 ### Optional
 
-- `description` (String)
+- `description` (String) Free-text note.
 - `feed_action` (String) Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`.
 - `feed_family` (String) Default address family of the feed. One of `both`, `v4`, `v6`.
 - `feed_format` (String) Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`.
-- `rule_ids` (Set of String) IDs of the access rules in the list. Leaving it out empties the list.
+- `rule_ids` (Set of String) IDs of the access rules in the list, in canonical (lowercase) form. Leaving it out empties the list.
 - `slug` (String) The feed URL slug: lowercase letters, digits and single dashes. Left out on create, it is derived from the name; left out on replace, it is kept. Changing it changes the feed URL.
 
 ### Read-Only

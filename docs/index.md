@@ -13,8 +13,10 @@ key, and every workspace-level resource names its `workspace_id`. To manage
 several workspaces, use one provider alias (and API key) per workspace.
 
 Changes made in the Gen0Sec dashboard show up in `plan` and are put back on
-`apply`; a write never silently overwrites a change made elsewhere since
-Terraform last read the resource.
+`apply`, except to attributes left out of the configuration that the API
+fills in (such as a rule's `order`): those keep the dashboard's value. A
+write never silently overwrites a change made elsewhere since Terraform last
+read the resource.
 
 ```terraform
 # Gen0Sec's hosted service: only an API key.
@@ -38,4 +40,4 @@ provider "gen0sec" {
 
 - `api_key` (String, Sensitive) API key. Can also be set with GEN0SEC_API_KEY.
 - `ca_certificate` (String) PEM-encoded CA certificate(s) to trust for endpoint, in addition to the system roots. For self-hosted installs behind a private CA, e.g. file("ca.pem"). Can also be set with GEN0SEC_CA_CERTIFICATE.
-- `endpoint` (String) Base URL of the Gen0Sec API. Defaults to https://api.gen0sec.com; for a self-hosted install, your Gen0Sec URL, e.g. https://gen0sec.example.com. Can also be set with GEN0SEC_ENDPOINT.
+- `endpoint` (String) Base URL of the Gen0Sec API. Defaults to https://api.gen0sec.com; for a self-hosted install, its API host (the one agents use), e.g. https://gen0sec.example.com. Can also be set with GEN0SEC_ENDPOINT.

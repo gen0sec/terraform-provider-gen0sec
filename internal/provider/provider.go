@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -61,7 +62,7 @@ func (p *gen0secProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				Optional:    true,
-				Description: "Base URL of the Gen0Sec API. Defaults to " + defaultEndpoint + "; for a self-hosted install, your Gen0Sec URL, e.g. https://gen0sec.example.com. Can also be set with " + envEndpoint + ".",
+				Description: "Base URL of the Gen0Sec API. Defaults to " + defaultEndpoint + "; for a self-hosted install, its API host (the one agents use), e.g. https://gen0sec.example.com. Can also be set with " + envEndpoint + ".",
 			},
 			"api_key": schema.StringAttribute{
 				Optional:    true,
@@ -79,6 +80,25 @@ func (p *gen0secProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 func (p *gen0secProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
 	var cfg providerModel
 	if resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...); resp.Diagnostics.HasError() {
+		return
+	}
+	// A value not known until apply (from a resource not created yet) must
+	// not fall back to the environment or the hosted service.
+	for _, a := range []struct {
+		name, env string
+		value     types.String
+	}{
+		{"endpoint", envEndpoint, cfg.Endpoint},
+		{"api_key", envAPIKey, cfg.APIKey},
+		{"ca_certificate", envCACertificate, cfg.CACertificate},
+	} {
+		if a.value.IsUnknown() {
+			resp.Diagnostics.AddAttributeError(path.Root(a.name), "Unknown "+a.name,
+				a.name+" depends on a value that is not known yet, so the provider cannot connect. "+
+					"Apply what it depends on first (-target), set it to a known value, or use "+a.env+" instead.")
+		}
+	}
+	if resp.Diagnostics.HasError() {
 		return
 	}
 	endpoint := valueOrEnv(cfg.Endpoint, envEndpoint)

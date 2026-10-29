@@ -31,7 +31,9 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"description": schema.StringAttribute{
-				Optional: true,
+				Optional:            true,
+				Description:         "Free-text note.",
+				MarkdownDescription: "Free-text note.",
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 1024),
 				},
@@ -76,8 +78,8 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 			"rule_ids": schema.SetAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
-				Description:         "IDs of the access rules in the list. Leaving it out empties the list.",
-				MarkdownDescription: "IDs of the access rules in the list. Leaving it out empties the list.",
+				Description:         "IDs of the access rules in the list, in canonical (lowercase) form. Leaving it out empties the list.",
+				MarkdownDescription: "IDs of the access rules in the list, in canonical (lowercase) form. Leaving it out empties the list.",
 				Validators: []validator.Set{
 					setvalidator.SizeAtMost(10000),
 				},

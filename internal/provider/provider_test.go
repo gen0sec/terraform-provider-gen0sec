@@ -4,11 +4,21 @@
 package provider
 
 import (
+	"context"
 	"encoding/pem"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/provider"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
+
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/crud"
 )
 
 func TestCheckEndpoint(t *testing.T) {
@@ -56,5 +66,65 @@ func TestCACertificate(t *testing.T) {
 
 	if _, err := newHTTPClient("/etc/ssl/ca.pem"); err == nil || !strings.Contains(err.Error(), "not its path") {
 		t.Fatalf("a path instead of PEM: err = %v", err)
+	}
+}
+
+// configure runs the provider's Configure with the given attribute values;
+// the others are null (left out).
+func configure(t *testing.T, values map[string]tftypes.Value) provider.ConfigureResponse {
+	t.Helper()
+	ctx := context.Background()
+	p := New("test")()
+	var s provider.SchemaResponse
+	p.Schema(ctx, provider.SchemaRequest{}, &s)
+	attrs := map[string]tftypes.Value{}
+	for name := range s.Schema.Attributes {
+		attrs[name] = tftypes.NewValue(tftypes.String, nil)
+	}
+	maps.Copy(attrs, values)
+	var resp provider.ConfigureResponse
+	p.Configure(ctx, provider.ConfigureRequest{
+		Config: tfsdk.Config{Schema: s.Schema, Raw: tftypes.NewValue(s.Schema.Type().TerraformType(ctx), attrs)},
+	}, &resp)
+	return resp
+}
+
+func TestConfigure(t *testing.T) {
+	t.Setenv(envEndpoint, "https://env.example.com")
+	t.Setenv(envAPIKey, "env-key")
+	t.Setenv(envCACertificate, "")
+
+	resp := configure(t, map[string]tftypes.Value{"endpoint": tftypes.NewValue(tftypes.String, "https://gen0sec.example.com")})
+	if resp.Diagnostics.HasError() {
+		t.Fatal(resp.Diagnostics)
+	}
+	c, ok := resp.ResourceData.(*crud.Client)
+	if !ok || c.Endpoint != "https://gen0sec.example.com" || c.APIKey != "env-key" {
+		t.Errorf("client = %+v, want the configured endpoint and the key from the environment", resp.ResourceData)
+	}
+}
+
+// An attribute not known yet during plan (e.g. set from a resource that is
+// still to be created) is an error, rather than falling back to the
+// environment or the hosted service with the environment's key.
+func TestConfigureUnknown(t *testing.T) {
+	t.Setenv(envEndpoint, "https://env.example.com")
+	t.Setenv(envAPIKey, "env-key")
+	t.Setenv(envCACertificate, "")
+
+	for _, name := range []string{"endpoint", "api_key", "ca_certificate"} {
+		t.Run(name, func(t *testing.T) {
+			resp := configure(t, map[string]tftypes.Value{name: tftypes.NewValue(tftypes.String, tftypes.UnknownValue)})
+			if resp.ResourceData != nil || resp.DataSourceData != nil {
+				t.Errorf("configured a client: %+v", resp.ResourceData)
+			}
+			if len(resp.Diagnostics) != 1 {
+				t.Fatalf("diagnostics = %v, want one error", resp.Diagnostics)
+			}
+			d, ok := resp.Diagnostics[0].(diag.DiagnosticWithPath)
+			if !ok || d.Severity() != diag.SeverityError || !d.Path().Equal(path.Root(name)) {
+				t.Errorf("diagnostic = %v, want an error on %s", resp.Diagnostics[0], name)
+			}
+		})
 	}
 }

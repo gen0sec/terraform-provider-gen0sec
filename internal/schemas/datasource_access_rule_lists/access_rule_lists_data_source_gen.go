@@ -51,7 +51,9 @@ func AccessRuleListsDataSourceSchema(ctx context.Context) schema.Schema {
 							MarkdownDescription: "When the list was created (UTC).",
 						},
 						"description": schema.StringAttribute{
-							Computed: true,
+							Computed:            true,
+							Description:         "Free-text note.",
+							MarkdownDescription: "Free-text note.",
 						},
 						"feed_action": schema.StringAttribute{
 							Computed:            true,

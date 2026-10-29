@@ -13,8 +13,12 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rule_lists"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule_list"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rate_limit_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rule"
 )
 
 func generatedResources() []func() resource.Resource {
@@ -37,6 +41,26 @@ func generatedResources() []func() resource.Resource {
 				PathParams: []string{"workspace_id"},
 				Writable:   []string{"description", "feed_action", "feed_family", "feed_format", "name", "rule_ids", "slug"},
 				Schema:     resource_access_rule_list.AccessRuleListResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_waf_rate_limit_rule.WafRateLimitRuleModel](crud.Spec{
+				TypeName:   "waf_rate_limit_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/waf-rate-limit-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/waf-rate-limit-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"action", "description", "duration", "enabled", "expires_at", "expression", "name", "order", "period", "requests", "tags"},
+				Schema:     resource_waf_rate_limit_rule.WafRateLimitRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_waf_rule.WafRuleModel](crud.Spec{
+				TypeName:   "waf_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/waf-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/waf-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"action", "description", "enabled", "expires_at", "expression", "name", "order", "tags"},
+				Schema:     resource_waf_rule.WafRuleResourceSchema,
 			})
 		},
 	}
@@ -67,6 +91,24 @@ func generatedDataSources() []func() datasource.DataSource {
 				TypeName: "continent",
 				Path:     "/management/v1/continents/{code}",
 				Schema:   datasource_continent.ContinentDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_waf_rate_limit_rules.WafRateLimitRulesModel](crud.DataSourceSpec{
+				TypeName: "waf_rate_limit_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/waf-rate-limit-rules",
+				Items:    "rules",
+				Filters:  []string{"action", "enabled", "name", "tags"},
+				Schema:   datasource_waf_rate_limit_rules.WafRateLimitRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_waf_rules.WafRulesModel](crud.DataSourceSpec{
+				TypeName: "waf_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/waf-rules",
+				Items:    "rules",
+				Filters:  []string{"action", "enabled", "name", "tags"},
+				Schema:   datasource_waf_rules.WafRulesDataSourceSchema,
 			})
 		},
 	}
