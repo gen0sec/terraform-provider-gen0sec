@@ -452,3 +452,68 @@ func TestIfMatch(t *testing.T) {
 		t.Errorf("ifMatch without a version = %v, want none", got)
 	}
 }
+
+// A create retried after a lost response sends the same Idempotency-Key, so
+// the API returns what the first attempt created instead of a second one.
+func TestCreateRetriesWithItsKey(t *testing.T) {
+	var keys []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		keys = append(keys, req.Header.Get("Idempotency-Key"))
+		if len(keys) < 3 {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(map[string]any{"id": "r1", "workspace_id": "ws", "name": "a", "enabled": true, "order": 5, "version": 1})
+	}))
+	t.Cleanup(srv.Close)
+	r := &Resource[thing]{spec: thingSpec, client: &Client{Endpoint: srv.URL, HTTP: srv.Client()}}
+
+	ctx := context.Background()
+	s := thingSchema(ctx)
+	null := tftypes.NewValue(s.Type().TerraformType(ctx), nil)
+	plan := thingV1()
+	plan.ID, plan.Version = types.StringUnknown(), types.Int64Unknown()
+	req := resource.CreateRequest{Plan: tfsdk.Plan{Schema: s, Raw: null}}
+	if d := req.Plan.Set(ctx, &plan); d.HasError() {
+		t.Fatal(d)
+	}
+	resp := resource.CreateResponse{State: tfsdk.State{Schema: s, Raw: null}}
+	r.Create(ctx, req, &resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatal(resp.Diagnostics)
+	}
+	if len(keys) != 3 || keys[0] == "" || keys[1] != keys[0] || keys[2] != keys[0] {
+		t.Errorf("Idempotency-Keys %q, want one key sent three times", keys)
+	}
+	var got thing
+	if d := resp.State.Get(ctx, &got); d.HasError() {
+		t.Fatal(d)
+	}
+	if got.ID.ValueString() != "r1" {
+		t.Errorf("state = %+v", got)
+	}
+}
+
+// A 404 on read means the object was deleted outside Terraform: it leaves
+// the state, so the next plan creates it again.
+func TestReadDeletedElsewhere(t *testing.T) {
+	f, r := newFakeAPI(t)
+	f.obj = nil
+	ctx := context.Background()
+	s := thingSchema(ctx)
+	null := tftypes.NewValue(s.Type().TerraformType(ctx), nil)
+	state := thingV1()
+	req := resource.ReadRequest{State: tfsdk.State{Schema: s, Raw: null}}
+	if d := req.State.Set(ctx, &state); d.HasError() {
+		t.Fatal(d)
+	}
+	resp := resource.ReadResponse{State: req.State}
+	r.Read(ctx, req, &resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatal(resp.Diagnostics)
+	}
+	if !resp.State.Raw.IsNull() {
+		t.Errorf("state kept after a 404: %v", resp.State.Raw)
+	}
+}

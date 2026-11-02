@@ -11,6 +11,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -62,7 +63,7 @@ func (p *gen0secProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				Optional:    true,
-				Description: "Base URL of the Gen0Sec API. Defaults to " + defaultEndpoint + "; for a self-hosted install, its API host (the one agents use), e.g. https://gen0sec.example.com. Can also be set with " + envEndpoint + ".",
+				Description: "Base URL of the Gen0Sec API. Defaults to " + defaultEndpoint + "; for a self-hosted install, its API host (the one agents use), e.g. https://gen0sec.example.com. https only: plain http is taken for localhost alone. Can also be set with " + envEndpoint + ".",
 			},
 			"api_key": schema.StringAttribute{
 				Optional:    true,
@@ -145,7 +146,9 @@ func valueOrEnv(v types.String, env string) string {
 }
 
 // checkEndpoint catches the common mistakes (no scheme, a typo'd scheme) with
-// a clear message instead of a transport error on the first request.
+// a clear message instead of a transport error on the first request. Plain
+// http would send the API key unencrypted, so it is taken for this machine
+// only (a local install, or a tunnel).
 func checkEndpoint(endpoint string) error {
 	u, err := url.Parse(endpoint)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
@@ -153,6 +156,31 @@ func checkEndpoint(endpoint string) error {
 	}
 	if u.RawQuery != "" || u.Fragment != "" {
 		return fmt.Errorf("%q: the endpoint must not have a query or fragment", endpoint)
+	}
+	if u.Scheme == "http" && !loopback(u.Hostname()) {
+		return fmt.Errorf("%q: plain http would send the API key unencrypted; use https (http is taken only for localhost)", endpoint)
+	}
+	return nil
+}
+
+func loopback(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// sameOrigin refuses a redirect to another scheme or host: following one
+// would send the API key in clear (to http), or the request where the
+// endpoint does not point.
+func sameOrigin(req *http.Request, via []*http.Request) error {
+	first := via[0].URL
+	if req.URL.Scheme != first.Scheme || req.URL.Host != first.Host {
+		return fmt.Errorf("the API redirected to %s://%s; set endpoint to the URL it should be reached at", req.URL.Scheme, req.URL.Host)
+	}
+	if len(via) >= 10 {
+		return fmt.Errorf("stopped after 10 redirects")
 	}
 	return nil
 }
@@ -171,5 +199,5 @@ func newHTTPClient(caPEM string) (*http.Client, error) {
 		}
 		transport.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
 	}
-	return &http.Client{Timeout: 60 * time.Second, Transport: transport}, nil
+	return &http.Client{Timeout: 60 * time.Second, Transport: transport, CheckRedirect: sameOrigin}, nil
 }

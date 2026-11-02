@@ -3,12 +3,12 @@
 page_title: "gen0sec_access_rule_lists Data Source - Gen0Sec"
 subcategory: ""
 description: |-
-  Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules.
+  Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules. A page holds at most 10000 member rule IDs in all, so it can hold fewer lists than page_size; next_page_token is set while there are more.
 ---
 
 # gen0sec_access_rule_lists (Data Source)
 
-Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules.
+Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules. A page holds at most 10000 member rule IDs in all, so it can hold fewer lists than page_size; next_page_token is set while there are more.
 
 ## Example Usage
 
@@ -60,5 +60,5 @@ Read-Only:
 - `rule_ids` (Set of String) IDs of the access rules in the list, sorted. Absent when it is empty.
 - `slug` (String) The list's feed URL: /v1/threat/feeds/{slug}. Unique among the workspace's lists.
 - `updated_at` (String) When the list last changed (UTC).
-- `version` (Number) Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.
+- `version` (Number) Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. A member rule being deleted leaves it alone: the rule drops out of rule_ids, and no write can bring it back.
 - `workspace_id` (String) The workspace the list belongs to.
