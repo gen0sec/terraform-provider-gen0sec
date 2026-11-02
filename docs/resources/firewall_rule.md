@@ -69,10 +69,10 @@ resource "gen0sec_firewall_rule" "replies" {
 - `description` (String) Free-text note. Leave it out for none.
 - `destination` (String) Destination address or network, like source.
 - `destination_ports` (String) Destination port or range, like source_ports.
-- `enabled` (Boolean) Whether the rule applies.
+- `enabled` (Boolean) Whether the rule applies. Defaults to `true`.
 - `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.
 - `priority` (Number) Evaluation order: lower runs first. Left out, a new rule goes after the others, and an existing one keeps its place.
-- `protocol` (String) Protocol matched. One of `any`, `tcp`, `udp`, `icmp`.
+- `protocol` (String) Protocol matched. One of `any`, `tcp`, `udp`, `icmp`. Defaults to `any`.
 - `source` (String) Source address (203.0.113.7) or network in CIDR notation (203.0.113.0/24), in canonical form: a network is written by its first address, and a single address without /32 or /128. Leave it out to match any address. A rule needs at least one of source, destination and conn_state.
 - `source_ports` (String) Source port (22) or range (1024-65535), for tcp, udp or any. Leave it out to match any port.
 - `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.
