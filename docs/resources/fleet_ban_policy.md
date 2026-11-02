@@ -33,7 +33,7 @@ resource "gen0sec_fleet_ban_policy" "ids" {
 
 ### Optional
 
-- `min_agents` (Number) How many agents must ban an address before it is promoted.
+- `min_agents` (Number) How many agents must ban an address before it is promoted. Defaults to `3`.
 
 ### Read-Only
 

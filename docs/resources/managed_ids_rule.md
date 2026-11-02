@@ -36,7 +36,7 @@ resource "gen0sec_managed_ids_rule" "recon" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the threat class is detected in the workspace.
+- `enabled` (Boolean) Whether the threat class is detected in the workspace. Defaults to `true`.
 - `tier_override` (String) What the agent does on a detection in this workspace: alert, or block the flow. Left out, the class's default_tier applies, including later changes to it. One of `alert`, `block`.
 
 ### Read-Only

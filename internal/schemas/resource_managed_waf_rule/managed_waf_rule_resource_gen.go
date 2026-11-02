@@ -42,8 +42,8 @@ func ManagedWafRuleResourceSchema(ctx context.Context) schema.Schema {
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Whether the managed rule applies in the workspace.",
-				MarkdownDescription: "Whether the managed rule applies in the workspace.",
+				Description:         "Whether the managed rule applies in the workspace. Defaults to `true`.",
+				MarkdownDescription: "Whether the managed rule applies in the workspace. Defaults to `true`.",
 				Default:             booldefault.StaticBool(true),
 			},
 			"expression": schema.StringAttribute{

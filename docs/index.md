@@ -73,4 +73,4 @@ Self-hosted installs have no limits.
 
 - `api_key` (String, Sensitive) API key. Can also be set with GEN0SEC_API_KEY.
 - `ca_certificate` (String) PEM-encoded CA certificate(s) to trust for endpoint, in addition to the system roots. For self-hosted installs behind a private CA, e.g. file("ca.pem"). Can also be set with GEN0SEC_CA_CERTIFICATE.
-- `endpoint` (String) Base URL of the Gen0Sec API. Defaults to https://api.gen0sec.com; for a self-hosted install, its API host (the one agents use), e.g. https://gen0sec.example.com. Can also be set with GEN0SEC_ENDPOINT.
+- `endpoint` (String) Base URL of the Gen0Sec API. Defaults to https://api.gen0sec.com; for a self-hosted install, its API host (the one agents use), e.g. https://gen0sec.example.com. https only: plain http is taken for localhost alone. Can also be set with GEN0SEC_ENDPOINT.
