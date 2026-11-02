@@ -98,8 +98,8 @@ func AccessRuleListsDataSourceSchema(ctx context.Context) schema.Schema {
 						},
 						"version": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.",
-							MarkdownDescription: "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.",
+							Description:         "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. A member rule being deleted leaves it alone: the rule drops out of rule_ids, and no write can bring it back.",
+							MarkdownDescription: "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. A member rule being deleted leaves it alone: the rule drops out of rule_ids, and no write can bring it back.",
 						},
 						"workspace_id": schema.StringAttribute{
 							Computed:            true,
@@ -114,8 +114,8 @@ func AccessRuleListsDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "The items on this page, oldest first.",
-				MarkdownDescription: "The items on this page, oldest first.",
+				Description:         "The items on this page, in the list's order: oldest first unless the operation says otherwise.",
+				MarkdownDescription: "The items on this page, in the list's order: oldest first unless the operation says otherwise.",
 			},
 			"name": schema.StringAttribute{
 				Optional:            true,
@@ -139,7 +139,7 @@ func AccessRuleListsDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The workspace the resource belongs to.",
 			},
 		},
-		Description: "Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules.",
+		Description: "Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules. A page holds at most 10000 member rule IDs in all, so it can hold fewer lists than page_size; next_page_token is set while there are more.",
 	}
 }
 

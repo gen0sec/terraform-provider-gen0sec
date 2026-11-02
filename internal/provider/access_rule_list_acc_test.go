@@ -140,3 +140,45 @@ func TestAccAccessRuleList(t *testing.T) {
 		},
 	})
 }
+
+func memberConfig(ws string, values ...string) string {
+	quoted := ""
+	for _, v := range values {
+		quoted += fmt.Sprintf("%q = %q, ", v, v)
+	}
+	return fmt.Sprintf(`
+resource "gen0sec_access_rule" "m" {
+  for_each     = { %[2]s }
+  workspace_id = %[1]q
+  type         = "ipv4"
+  value        = each.value
+  action       = "block"
+}
+
+resource "gen0sec_access_rule_list" "members" {
+  workspace_id = %[1]q
+  name         = "Members"
+  rule_ids     = [for r in gen0sec_access_rule.m : r.id]
+}
+`, ws, quoted)
+}
+
+// Removing a member rule from the configuration destroys it before the list
+// is updated; the update goes through in the same apply.
+func TestAccAccessRuleListMemberDestroyed(t *testing.T) {
+	ws := env(t, "GEN0SEC_TEST_WORKSPACE_ID")
+	const name = "gen0sec_access_rule_list.members"
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{
+				Config: memberConfig(ws, "192.0.2.10", "192.0.2.11", "192.0.2.12"),
+				Check:  resource.TestCheckResourceAttr(name, "rule_ids.#", "3"),
+			},
+			{
+				Config: memberConfig(ws, "192.0.2.10", "192.0.2.12"),
+				Check:  resource.TestCheckResourceAttr(name, "rule_ids.#", "2"),
+			},
+		},
+	})
+}

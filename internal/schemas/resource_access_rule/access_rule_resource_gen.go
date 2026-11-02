@@ -93,8 +93,8 @@ func AccessRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"version": schema.Int64Attribute{
 				Computed:            true,
-				Description:         "Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.",
-				MarkdownDescription: "Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.",
+				Description:         "Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. Renaming, deleting or switching off a tag the rule carries is a change to the tag, not the rule, and leaves it alone.",
+				MarkdownDescription: "Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. Renaming, deleting or switching off a tag the rule carries is a change to the tag, not the rule, and leaves it alone.",
 			},
 			"workspace_id": schema.StringAttribute{
 				Required:            true,

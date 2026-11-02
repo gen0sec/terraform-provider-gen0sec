@@ -41,22 +41,22 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 			"feed_action": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`.",
-				MarkdownDescription: "Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`.",
+				Description:         "Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`. Defaults to `block`.",
+				MarkdownDescription: "Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`. Defaults to `block`.",
 				Default:             stringdefault.StaticString("block"),
 			},
 			"feed_family": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Default address family of the feed. One of `both`, `v4`, `v6`.",
-				MarkdownDescription: "Default address family of the feed. One of `both`, `v4`, `v6`.",
+				Description:         "Default address family of the feed. One of `both`, `v4`, `v6`. Defaults to `both`.",
+				MarkdownDescription: "Default address family of the feed. One of `both`, `v4`, `v6`. Defaults to `both`.",
 				Default:             stringdefault.StaticString("both"),
 			},
 			"feed_format": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`.",
-				MarkdownDescription: "Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`.",
+				Description:         "Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`. Defaults to `plain`.",
+				MarkdownDescription: "Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`. Defaults to `plain`.",
 				Default:             stringdefault.StaticString("plain"),
 			},
 			"id": schema.StringAttribute{
@@ -104,8 +104,8 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"version": schema.Int64Attribute{
 				Computed:            true,
-				Description:         "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.",
-				MarkdownDescription: "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.",
+				Description:         "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. A member rule being deleted leaves it alone: the rule drops out of rule_ids, and no write can bring it back.",
+				MarkdownDescription: "Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. A member rule being deleted leaves it alone: the rule drops out of rule_ids, and no write can bring it back.",
 			},
 			"workspace_id": schema.StringAttribute{
 				Required:            true,
