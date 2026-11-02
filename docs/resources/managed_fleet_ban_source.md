@@ -36,7 +36,7 @@ resource "gen0sec_managed_fleet_ban_source" "waf" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether bans from this source are promoted in the workspace (when the source is eligible).
+- `enabled` (Boolean) Whether bans from this source are promoted in the workspace (when the source is eligible). Defaults to `true`.
 - `min_agents_override` (Number) A threshold of the workspace's own: the higher of it and the source's min_agents applies. Left out, the source's applies.
 
 ### Read-Only

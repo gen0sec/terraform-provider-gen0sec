@@ -38,8 +38,8 @@ func ManagedFleetBanSourceResourceSchema(ctx context.Context) schema.Schema {
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Whether bans from this source are promoted in the workspace (when the source is eligible).",
-				MarkdownDescription: "Whether bans from this source are promoted in the workspace (when the source is eligible).",
+				Description:         "Whether bans from this source are promoted in the workspace (when the source is eligible). Defaults to `true`.",
+				MarkdownDescription: "Whether bans from this source are promoted in the workspace (when the source is eligible). Defaults to `true`.",
 				Default:             booldefault.StaticBool(true),
 			},
 			"id": schema.StringAttribute{

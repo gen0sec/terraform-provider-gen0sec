@@ -35,7 +35,7 @@ resource "gen0sec_managed_waf_rule" "all" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the managed rule applies in the workspace.
+- `enabled` (Boolean) Whether the managed rule applies in the workspace. Defaults to `true`.
 
 ### Read-Only
 

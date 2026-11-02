@@ -36,7 +36,7 @@ resource "gen0sec_managed_smart_firewall_rule" "block" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the managed rule applies in the workspace.
+- `enabled` (Boolean) Whether the managed rule applies in the workspace. Defaults to `true`.
 
 ### Read-Only
 
