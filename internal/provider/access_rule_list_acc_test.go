@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -141,26 +142,26 @@ func TestAccAccessRuleList(t *testing.T) {
 	})
 }
 
-func memberConfig(ws string, values ...string) string {
-	quoted := ""
-	for _, v := range values {
-		quoted += fmt.Sprintf("%q = %q, ", v, v)
-	}
-	return fmt.Sprintf(`
-resource "gen0sec_access_rule" "m" {
-  for_each     = { %[2]s }
+func memberConfig(ws string, names ...string) string {
+	cfg, ids := "", ""
+	for _, name := range names {
+		cfg += fmt.Sprintf(`
+resource "gen0sec_access_rule" %[2]q {
   workspace_id = %[1]q
   type         = "ipv4"
-  value        = each.value
+  value        = "198.18.0.1%[3]s"
   action       = "block"
 }
-
+`, ws, name, strings.TrimPrefix(name, "m"))
+		ids += fmt.Sprintf("gen0sec_access_rule.%s.id, ", name)
+	}
+	return cfg + fmt.Sprintf(`
 resource "gen0sec_access_rule_list" "members" {
-  workspace_id = %[1]q
+  workspace_id = %q
   name         = "Members"
-  rule_ids     = [for r in gen0sec_access_rule.m : r.id]
+  rule_ids     = [%s]
 }
-`, ws, quoted)
+`, ws, ids)
 }
 
 // Removing a member rule from the configuration destroys it before the list
@@ -172,11 +173,11 @@ func TestAccAccessRuleListMemberDestroyed(t *testing.T) {
 		ProtoV6ProviderFactories: factories,
 		Steps: []resource.TestStep{
 			{
-				Config: memberConfig(ws, "192.0.2.10", "192.0.2.11", "192.0.2.12"),
+				Config: memberConfig(ws, "m1", "m2", "m3"),
 				Check:  resource.TestCheckResourceAttr(name, "rule_ids.#", "3"),
 			},
 			{
-				Config: memberConfig(ws, "192.0.2.10", "192.0.2.12"),
+				Config: memberConfig(ws, "m1", "m3"),
 				Check:  resource.TestCheckResourceAttr(name, "rule_ids.#", "2"),
 			},
 		},
