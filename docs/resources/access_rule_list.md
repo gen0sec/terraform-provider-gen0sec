@@ -42,9 +42,9 @@ resource "gen0sec_access_rule_list" "edge" {
 ### Optional
 
 - `description` (String) Free-text note.
-- `feed_action` (String) Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`.
-- `feed_family` (String) Default address family of the feed. One of `both`, `v4`, `v6`.
-- `feed_format` (String) Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`.
+- `feed_action` (String) Whether the feed publishes the list's block or allow rules by default. One of `block`, `allow`. Defaults to `block`.
+- `feed_family` (String) Default address family of the feed. One of `both`, `v4`, `v6`. Defaults to `both`.
+- `feed_format` (String) Default feed format. One of `plain`, `cisco`, `checkpoint`, `nftables`. Defaults to `plain`.
 - `rule_ids` (Set of String) IDs of the access rules in the list, in canonical (lowercase) form. Leaving it out empties the list.
 - `slug` (String) The feed URL slug: lowercase letters, digits and single dashes. Left out on create, it is derived from the name; left out on replace, it is kept. Changing it changes the feed URL.
 
@@ -53,7 +53,7 @@ resource "gen0sec_access_rule_list" "edge" {
 - `created_at` (String) When the list was created (UTC).
 - `id` (String) Stable identifier. Never changes on update.
 - `updated_at` (String) When the list last changed (UTC).
-- `version` (Number) Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.
+- `version` (Number) Increments on every change to the list or its members, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. A member rule being deleted leaves it alone: the rule drops out of rule_ids, and no write can bring it back.
 
 ## Import
 

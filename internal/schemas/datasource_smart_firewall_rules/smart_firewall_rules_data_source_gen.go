@@ -124,8 +124,8 @@ func SmartFirewallRulesDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "The items on this page, oldest first.",
-				MarkdownDescription: "The items on this page, oldest first.",
+				Description:         "The items on this page, in the list's order: oldest first unless the operation says otherwise.",
+				MarkdownDescription: "The items on this page, in the list's order: oldest first unless the operation says otherwise.",
 			},
 			"tags": schema.SetAttribute{
 				ElementType:         types.StringType,

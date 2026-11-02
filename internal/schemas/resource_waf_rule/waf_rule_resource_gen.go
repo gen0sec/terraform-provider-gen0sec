@@ -47,8 +47,8 @@ func WafRuleResourceSchema(ctx context.Context) schema.Schema {
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Whether the rule applies.",
-				MarkdownDescription: "Whether the rule applies.",
+				Description:         "Whether the rule applies. Defaults to `true`.",
+				MarkdownDescription: "Whether the rule applies. Defaults to `true`.",
 				Default:             booldefault.StaticBool(true),
 			},
 			"expires_at": schema.StringAttribute{
