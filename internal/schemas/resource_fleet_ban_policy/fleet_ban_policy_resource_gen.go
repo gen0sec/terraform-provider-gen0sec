@@ -46,8 +46,8 @@ func FleetBanPolicyResourceSchema(ctx context.Context) schema.Schema {
 			"min_agents": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "How many agents must ban an address before it is promoted.",
-				MarkdownDescription: "How many agents must ban an address before it is promoted.",
+				Description:         "How many agents must ban an address before it is promoted. Defaults to `3`.",
+				MarkdownDescription: "How many agents must ban an address before it is promoted. Defaults to `3`.",
 				Validators: []validator.Int64{
 					int64validator.Between(1, 100000),
 				},

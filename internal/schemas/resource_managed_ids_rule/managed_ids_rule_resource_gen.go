@@ -42,8 +42,8 @@ func ManagedIdsRuleResourceSchema(ctx context.Context) schema.Schema {
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Whether the threat class is detected in the workspace.",
-				MarkdownDescription: "Whether the threat class is detected in the workspace.",
+				Description:         "Whether the threat class is detected in the workspace. Defaults to `true`.",
+				MarkdownDescription: "Whether the threat class is detected in the workspace. Defaults to `true`.",
 				Default:             booldefault.StaticBool(true),
 			},
 			"id": schema.StringAttribute{

@@ -63,5 +63,5 @@ Read-Only:
 - `type` (String) What value matches on.
 - `updated_at` (String) When the rule last changed (UTC).
 - `value` (String) The IP address or network (CIDR), ASN (AS1234) or ISO-3166 alpha-2 country code (US), in canonical form.
-- `version` (Number) Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.
+- `version` (Number) Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. Renaming, deleting or switching off a tag the rule carries is a change to the tag, not the rule, and leaves it alone.
 - `workspace_id` (String) The workspace the rule belongs to.

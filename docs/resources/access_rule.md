@@ -67,7 +67,7 @@ resource "gen0sec_access_rule" "oceania" {
 - `rule_ref` (String) Set when the rule is managed by a signal integration rather than created directly.
 - `status` (String) active, or inactive: once expires_at has passed, or when switched off in the dashboard or by a signal integration. A replace never switches a rule back on, except an expired one whose expires_at it moves into the future or removes.
 - `updated_at` (String) When the rule last changed (UTC).
-- `version` (Number) Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.
+- `version` (Number) Increments on every change to the rule, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten. Renaming, deleting or switching off a tag the rule carries is a change to the tag, not the rule, and leaves it alone.
 
 ## Import
 

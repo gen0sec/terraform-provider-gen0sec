@@ -35,7 +35,7 @@ resource "gen0sec_smart_firewall_rule" "ssh" {
 ### Optional
 
 - `description` (String) Free-text note.
-- `enabled` (Boolean) Whether the rule applies.
+- `enabled` (Boolean) Whether the rule applies. Defaults to `true`.
 - `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.
 - `order` (Number) Evaluation order among the workspace's custom rules: lower runs first. Left out, a new rule goes after the workspace's other smart firewall rules (custom and generated alike, as the dashboard appends), and an existing one keeps its place.
 - `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.
