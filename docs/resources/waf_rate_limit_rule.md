@@ -41,7 +41,7 @@ resource "gen0sec_waf_rate_limit_rule" "login" {
 ### Optional
 
 - `description` (String) Free-text note.
-- `enabled` (Boolean) Whether the rule applies.
+- `enabled` (Boolean) Whether the rule applies. Defaults to `true`.
 - `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.
 - `order` (Number) Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other rate-limit rules, and an existing one keeps its place.
 - `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.

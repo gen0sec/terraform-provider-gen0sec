@@ -27,6 +27,9 @@ func TestCheckEndpoint(t *testing.T) {
 		"https://gen0sec.example.com/":         true,
 		"https://gen0sec.example.com/gen0sec":  true,
 		"http://localhost:8080":                true,
+		"http://127.0.0.1:8080":                true,
+		"http://[::1]:8080":                    true,
+		"http://gen0sec.example.com":           false,
 		"gen0sec.example.com":                  false,
 		"localhost:8080":                       false,
 		"htps://gen0sec.example.com":           false,
@@ -37,6 +40,34 @@ func TestCheckEndpoint(t *testing.T) {
 			t.Errorf("checkEndpoint(%q) = %v, want ok=%v", endpoint, err, ok)
 		}
 	}
+}
+
+// A redirect to another scheme or host is refused, so the API key never
+// follows one to http or elsewhere; one within the endpoint is followed.
+func TestRedirects(t *testing.T) {
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
+	defer other.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/away":
+			http.Redirect(w, r, other.URL+"/x", http.StatusTemporaryRedirect)
+		case "/here":
+			http.Redirect(w, r, "/x", http.StatusTemporaryRedirect)
+		}
+	}))
+	defer srv.Close()
+	c, err := newHTTPClient("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Get(srv.URL + "/away"); err == nil || !strings.Contains(err.Error(), "redirected to") {
+		t.Fatalf("redirect to another host: err = %v", err)
+	}
+	res, err := c.Get(srv.URL + "/here")
+	if err != nil {
+		t.Fatalf("redirect within the endpoint: %v", err)
+	}
+	res.Body.Close()
 }
 
 // A self-hosted install behind a private CA: untrusted by default, trusted
