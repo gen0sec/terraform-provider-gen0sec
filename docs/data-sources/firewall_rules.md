@@ -39,7 +39,7 @@ data "gen0sec_firewall_rules" "ssh" {
 ### Read-Only
 
 - `ids` (List of String) The IDs of the firewall rules found, in the order of rules.
-- `rules` (Attributes List) The items on this page, oldest first. (see [below for nested schema](#nestedatt--rules))
+- `rules` (Attributes List) The items on this page, in the list's order: oldest first unless the operation says otherwise. (see [below for nested schema](#nestedatt--rules))
 
 <a id="nestedatt--rules"></a>
 ### Nested Schema for `rules`
