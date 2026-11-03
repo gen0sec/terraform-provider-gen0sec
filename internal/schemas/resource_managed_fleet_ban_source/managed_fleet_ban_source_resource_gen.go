@@ -106,7 +106,7 @@ func ManagedFleetBanSourceResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Narrows how bans from one source (waf, ids, behavioral, ...) are promoted to the whole fleet in a workspace: switch the source off, or require more agents to agree. Sources are on by default; deleting the setting puts the platform's defaults back.\n\nThe API key needs `fleet_bans:read` to read (plan, refresh and import) and `fleet_bans:write` to create, update and delete.",
+		Description: "Narrows how bans from one source (waf, ids, behavioral, ...) are promoted to the whole fleet in a workspace: switch the source off, or require more agents to agree. Sources are on by default; deleting the setting puts the platform's defaults back.\n\nThe API key needs `fleet_ban_policies:read` to read (plan, refresh and import), `fleet_ban_policies:write` to create and update, and `fleet_ban_policies:delete` to delete.",
 	}
 }
 
