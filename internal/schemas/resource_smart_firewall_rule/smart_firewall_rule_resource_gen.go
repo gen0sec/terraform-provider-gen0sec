@@ -129,7 +129,7 @@ func SmartFirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "A custom smart firewall rule: a Wirefilter expression matched against connections (addresses, ports, protocols, TLS fingerprints), and what the agent does with the ones it matches.",
+		Description: "A custom smart firewall rule: a Wirefilter expression matched against connections (addresses, ports, protocols, TLS fingerprints), and what the agent does with the ones it matches.\n\nThe API key needs `smart_firewall_rules:read` to read (plan, refresh and import), `smart_firewall_rules:write` to create and update, and `smart_firewall_rules:delete` to delete.",
 	}
 }
 

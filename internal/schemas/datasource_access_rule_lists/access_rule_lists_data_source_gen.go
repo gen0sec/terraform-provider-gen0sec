@@ -145,7 +145,7 @@ func AccessRuleListsDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules. A page holds at most 10000 member rule IDs in all, so it can hold fewer lists than page_size; next_page_token is set while there are more.",
+		Description: "Lists a workspace's access rule lists, including ones made in the dashboard, filtered by name, slug, feed settings and member rules. A page holds at most 10000 member rule IDs in all, so it can hold fewer lists than page_size; next_page_token is set while there are more.\n\nThe API key needs `access_rules:read`.",
 	}
 }
 

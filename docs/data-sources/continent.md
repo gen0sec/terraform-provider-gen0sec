@@ -4,11 +4,14 @@ page_title: "gen0sec_continent Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a continent's countries, for one country access rule per country. The countries come from the GeoIP data that decides which country traffic is from, so they follow it. Requires a plan with continent access rules.
+  The API key needs access_rules:read.
 ---
 
 # gen0sec_continent (Data Source)
 
 Lists a continent's countries, for one country access rule per country. The countries come from the GeoIP data that decides which country traffic is from, so they follow it. Requires a plan with continent access rules.
+
+The API key needs `access_rules:read`.
 
 ## Example Usage
 
