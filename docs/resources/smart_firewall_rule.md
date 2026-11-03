@@ -10,6 +10,9 @@ description: |-
 
 A custom smart firewall rule: a Wirefilter expression matched against connections (addresses, ports, protocols, TLS fingerprints), and what the agent does with the ones it matches.
 
+The [smart firewall expressions guide](../guides/smart-firewall-expressions) covers the expression syntax, every
+field, and how rules are evaluated.
+
 ## Example Usage
 
 ```terraform

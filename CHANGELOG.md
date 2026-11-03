@@ -17,3 +17,4 @@ FEATURES:
 * **New Data Source:** `gen0sec_continent`
 * **New Data Source:** `gen0sec_agents`
 * **New Data Source:** a list data source for every resource (`gen0sec_access_rules`, `gen0sec_waf_rules`, ...)
+* **New Guide:** Smart firewall expressions: the syntax, every field, and how rules are evaluated
