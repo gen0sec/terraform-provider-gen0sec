@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_fleet_ban_source Resource - Gen0Sec"
 subcategory: ""
 description: |-
   Narrows how bans from one source (waf, ids, behavioral, ...) are promoted to the whole fleet in a workspace: switch the source off, or require more agents to agree. Sources are on by default; deleting the setting puts the platform's defaults back.
+  The API key needs fleet_bans:read to read (plan, refresh and import) and fleet_bans:write to create, update and delete.
 ---
 
 # gen0sec_managed_fleet_ban_source (Resource)
 
 Narrows how bans from one source (waf, ids, behavioral, ...) are promoted to the whole fleet in a workspace: switch the source off, or require more agents to agree. Sources are on by default; deleting the setting puts the platform's defaults back.
+
+The API key needs `fleet_bans:read` to read (plan, refresh and import) and `fleet_bans:write` to create, update and delete.
 
 ## Example Usage
 

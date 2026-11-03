@@ -123,7 +123,7 @@ func ManagedSmartFirewallRulesDataSourceSchema(ctx context.Context) schema.Schem
 				},
 			},
 		},
-		Description: "Lists the managed smart firewall rules, with whether each is on in the workspace, filtered by name, action and enabled.",
+		Description: "Lists the managed smart firewall rules, with whether each is on in the workspace, filtered by name, action and enabled.\n\nThe API key needs `smart_firewall_rules:read`.",
 	}
 }
 

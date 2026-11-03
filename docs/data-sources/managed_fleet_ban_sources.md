@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_fleet_ban_sources Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists the fleet-ban sources, with the platform's policy and the workspace's setting for each, filtered by source and enabled.
+  The API key needs fleet_bans:read.
 ---
 
 # gen0sec_managed_fleet_ban_sources (Data Source)
 
 Lists the fleet-ban sources, with the platform's policy and the workspace's setting for each, filtered by source and enabled.
+
+The API key needs `fleet_bans:read`.
 
 ## Example Usage
 

@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_waf_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists the managed WAF rules, with whether each is on in the workspace, filtered by name, action and enabled.
+  The API key needs waf:read.
 ---
 
 # gen0sec_managed_waf_rules (Data Source)
 
 Lists the managed WAF rules, with whether each is on in the workspace, filtered by name, action and enabled.
+
+The API key needs `waf:read`.
 
 ## Example Usage
 
