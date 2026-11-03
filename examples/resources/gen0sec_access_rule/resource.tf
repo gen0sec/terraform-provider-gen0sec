@@ -12,7 +12,7 @@ resource "gen0sec_access_rule" "office" {
   type         = "ipv4"
   value        = "198.51.100.0/24"
   action       = "allow"
-  expires_at   = "2027-01-01T00:00:00Z"
+  expires_at   = "2035-01-01T00:00:00Z"
 }
 
 # Every country of a continent, one rule each.

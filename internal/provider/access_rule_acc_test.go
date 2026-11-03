@@ -10,7 +10,6 @@ import (
 	"os"
 	"regexp"
 	"testing"
-	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
@@ -25,7 +24,8 @@ import (
 //
 //	TF_ACC=1
 //	TF_ACC_TERRAFORM_PATH=/path/to/terraform-or-tofu   (optional)
-//	GEN0SEC_ENDPOINT, GEN0SEC_API_KEY
+//	GEN0SEC_API_KEY
+//	GEN0SEC_ENDPOINT, GEN0SEC_CA_CERTIFICATE   (optional, as for the provider)
 //	GEN0SEC_TEST_WORKSPACE_ID        the API key's workspace
 //	GEN0SEC_TEST_STAGING_WORKSPACE_ID
 //	                                 a workspace the key is NOT bound to
@@ -43,11 +43,18 @@ func env(t *testing.T, name string) string {
 	return v
 }
 
+// apiClient reaches the API the way the provider does: GEN0SEC_ENDPOINT or
+// the hosted service, trusting GEN0SEC_CA_CERTIFICATE.
 func apiClient(key string) *crud.Client {
-	return &crud.Client{
-		Endpoint: os.Getenv("GEN0SEC_ENDPOINT"), APIKey: key,
-		UserAgent: "acceptance-test", HTTP: &http.Client{Timeout: 30 * time.Second},
+	endpoint := os.Getenv(envEndpoint)
+	if endpoint == "" {
+		endpoint = defaultEndpoint
 	}
+	httpClient, err := newHTTPClient(os.Getenv(envCACertificate))
+	if err != nil {
+		panic(envCACertificate + ": " + err.Error())
+	}
+	return &crud.Client{Endpoint: endpoint, APIKey: key, UserAgent: "acceptance-test", HTTP: httpClient}
 }
 
 func ruleConfig(ws, value, action, extra string) string {

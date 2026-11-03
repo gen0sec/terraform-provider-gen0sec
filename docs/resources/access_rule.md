@@ -30,7 +30,7 @@ resource "gen0sec_access_rule" "office" {
   type         = "ipv4"
   value        = "198.51.100.0/24"
   action       = "allow"
-  expires_at   = "2027-01-01T00:00:00Z"
+  expires_at   = "2035-01-01T00:00:00Z"
 }
 
 # Every country of a continent, one rule each.
@@ -61,7 +61,7 @@ resource "gen0sec_access_rule" "oceania" {
 
 - `description` (String) Free-text note.
 - `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.
-- `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.
+- `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.
 
 ### Read-Only
 

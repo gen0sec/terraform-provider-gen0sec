@@ -43,6 +43,6 @@ release:
     - glob: terraform-registry-manifest.json
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
 
+# Release notes are written by hand, not built from commit subjects.
 changelog:
-  use: git
-  sort: asc
+  disable: true

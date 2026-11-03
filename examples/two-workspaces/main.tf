@@ -8,7 +8,10 @@ terraform {
   }
 }
 
-variable "endpoint" { type = string }
+variable "endpoint" {
+  type    = string
+  default = null # Gen0Sec's hosted service; set it for a self-hosted install
+}
 variable "prod_api_key" {
   type      = string
   sensitive = true

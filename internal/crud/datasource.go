@@ -117,6 +117,10 @@ func (d *DataSource[M]) readList(ctx context.Context, path string, m *M, resp *d
 			if !v.IsNull() && !v.IsUnknown() {
 				q.Set(name, v.ValueString())
 			}
+		case types.Bool:
+			if !v.IsNull() && !v.IsUnknown() {
+				q.Set(name, strconv.FormatBool(v.ValueBool()))
+			}
 		case types.Set:
 			if !v.IsNull() && !v.IsUnknown() {
 				for _, s := range stringElements(v.Elements()) {

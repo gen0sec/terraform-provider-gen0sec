@@ -66,8 +66,19 @@ type response struct {
 
 const maxAttempts = 4
 
+// backoff is the wait after a failed attempt; tests shorten it.
+var backoff = func(attempt int) time.Duration {
+	return time.Duration(1<<attempt)*250*time.Millisecond + time.Duration(rand.IntN(250))*time.Millisecond
+}
+
 // Do sends one request, retrying transport errors, 429 and 5xx with backoff.
 // Retrying a POST is safe because creates carry an Idempotency-Key.
+//
+// A write made conditional with If-Match is different: if an attempt that
+// failed was applied anyway (a gateway timed out after the API wrote it), the
+// retry fails the precondition. An error that follows such an attempt
+// satisfies MaybeApplied, so the caller can check the object before reporting
+// a conflict.
 func (c *Client) Do(ctx context.Context, method, path string, body any, headers map[string]string) (*response, error) {
 	var payload []byte
 	if body != nil {
@@ -78,6 +89,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 	}
 
 	var lastErr error
+	maybeApplied := false
 	for attempt := 1; attempt <= maxAttempts; attempt++ {
 		res, retry, err := c.once(ctx, method, path, payload, headers)
 		if err == nil {
@@ -87,14 +99,35 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 		if !retry || attempt == maxAttempts {
 			break
 		}
-		backoff := time.Duration(1<<attempt)*250*time.Millisecond + time.Duration(rand.IntN(250))*time.Millisecond
+		// Of the retried failures, only a 429 is known to have done nothing.
+		var p *Problem
+		if !errors.As(err, &p) || p.Status != http.StatusTooManyRequests {
+			maybeApplied = true
+		}
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(backoff):
+		case <-time.After(backoff(attempt)):
 		}
 	}
+	if maybeApplied {
+		return nil, &afterRetryError{lastErr}
+	}
 	return nil, lastErr
+}
+
+// afterRetryError is the error of a request that was retried after an
+// attempt the server may have applied.
+type afterRetryError struct{ err error }
+
+func (e *afterRetryError) Error() string { return e.err.Error() }
+func (e *afterRetryError) Unwrap() error { return e.err }
+
+// MaybeApplied reports an error that followed an attempt the server may have
+// applied: its connection failed, or it got a 5xx.
+func MaybeApplied(err error) bool {
+	var a *afterRetryError
+	return errors.As(err, &a)
 }
 
 func (c *Client) once(ctx context.Context, method, path string, payload []byte, headers map[string]string) (*response, bool, error) {
