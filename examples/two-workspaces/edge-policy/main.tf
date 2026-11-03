@@ -42,3 +42,15 @@ resource "gen0sec_access_rule" "block_continent" {
   action       = "block"
   description  = "blocked continent"
 }
+
+# A list of the blocking rules, published as its own feed
+# (/v1/threat/feeds/edge-blocklist) for the edge firewalls.
+resource "gen0sec_access_rule_list" "edge" {
+  workspace_id = var.workspace_id
+  name         = "Edge blocklist"
+  feed_format  = "cisco"
+  rule_ids = concat(
+    [gen0sec_access_rule.block_kp.id],
+    [for r in gen0sec_access_rule.block_continent : r.id],
+  )
+}

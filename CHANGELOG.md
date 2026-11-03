@@ -3,6 +3,7 @@
 FEATURES:
 
 * **New Resource:** `gen0sec_access_rule`
+* **New Resource:** `gen0sec_access_rule_list`
 * **New Resource:** `gen0sec_waf_rule`
 * **New Resource:** `gen0sec_waf_rate_limit_rule`
 * **New Resource:** `gen0sec_smart_firewall_rule`

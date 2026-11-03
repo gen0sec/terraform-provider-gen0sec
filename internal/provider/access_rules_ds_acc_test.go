@@ -66,6 +66,13 @@ data "gen0sec_access_rules" "kp" {
   value        = "KP"
   depends_on   = [gen0sec_access_rule.kp]
 }
+
+# The point of the data source: build a list from whatever matches.
+resource "gen0sec_access_rule_list" "blocks" {
+  workspace_id = %[1]q
+  name         = %[2]q
+  rule_ids     = data.gen0sec_access_rules.tagged_blocks.ids
+}
 `, ws, tag)
 
 	const ds = "data.gen0sec_access_rules."
@@ -90,6 +97,8 @@ data "gen0sec_access_rules" "kp" {
 				resource.TestCheckTypeSetElemAttr(ds+"both_tags_ipv4", "rules.0.tags.*", tag),
 
 				resource.TestCheckResourceAttr(ds+"kp", "rules.0.type", "country"),
+
+				resource.TestCheckResourceAttr("gen0sec_access_rule_list.blocks", "rule_ids.#", "2"),
 			),
 		}},
 	})

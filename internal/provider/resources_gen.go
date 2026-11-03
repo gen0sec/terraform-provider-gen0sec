@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/crud"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rule_lists"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_agents"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
@@ -24,6 +25,7 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule_list"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_firewall_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_fleet_ban_policy"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_managed_fleet_ban_source"
@@ -46,6 +48,16 @@ func generatedResources() []func() resource.Resource {
 				PathParams: []string{"workspace_id"},
 				Writable:   []string{"action", "description", "expires_at", "tags", "type", "value"},
 				Schema:     resource_access_rule.AccessRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_access_rule_list.AccessRuleListModel](crud.Spec{
+				TypeName:   "access_rule_list",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/access-rule-lists",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/access-rule-lists/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"description", "feed_action", "feed_family", "feed_format", "name", "rule_ids", "slug"},
+				Schema:     resource_access_rule_list.AccessRuleListResourceSchema,
 			})
 		},
 		func() resource.Resource {
@@ -153,6 +165,15 @@ func generatedResources() []func() resource.Resource {
 
 func generatedDataSources() []func() datasource.DataSource {
 	return []func() datasource.DataSource{
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_access_rule_lists.AccessRuleListsModel](crud.DataSourceSpec{
+				TypeName: "access_rule_lists",
+				Path:     "/management/v1/workspaces/{workspace_id}/access-rule-lists",
+				Items:    "lists",
+				Filters:  []string{"feed_action", "feed_family", "feed_format", "name", "rule_ids", "slug"},
+				Schema:   datasource_access_rule_lists.AccessRuleListsDataSourceSchema,
+			})
+		},
 		func() datasource.DataSource {
 			return crud.NewDataSource[datasource_access_rules.AccessRulesModel](crud.DataSourceSpec{
 				TypeName: "access_rules",
