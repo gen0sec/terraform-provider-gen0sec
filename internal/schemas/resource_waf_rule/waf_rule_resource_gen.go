@@ -129,7 +129,7 @@ func WafRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "A custom WAF rule: a Wirefilter expression matched against HTTP requests, and what happens to the ones it matches.",
+		Description: "A custom WAF rule: a Wirefilter expression matched against HTTP requests, and what happens to the ones it matches.\n\nThe API key needs `waf:read` to read (plan, refresh and import), `waf:write` to create and update, and `waf:delete` to delete.",
 	}
 }
 

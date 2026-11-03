@@ -133,7 +133,7 @@ func ManagedIdsRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists the IDS threat classes, with whether each is on in the workspace and its effective tier, filtered by threat class, name and enabled.",
+		Description: "Lists the IDS threat classes, with whether each is on in the workspace and its effective tier, filtered by threat class, name and enabled.\n\nThe API key needs `ids_rules:read`.",
 	}
 }
 

@@ -4,11 +4,14 @@ page_title: "gen0sec_fleet_ban_policy Resource - Gen0Sec"
 subcategory: ""
 description: |-
   A workspace's own fleet-ban policy for one ban source: whether bans from it are promoted to every agent in the workspace, and how many agents must agree first. It takes precedence over the platform's policy and the managed source setting; deleting it puts those back.
+  The API key needs fleet_bans:read to read (plan, refresh and import) and fleet_bans:write to create, update and delete.
 ---
 
 # gen0sec_fleet_ban_policy (Resource)
 
 A workspace's own fleet-ban policy for one ban source: whether bans from it are promoted to every agent in the workspace, and how many agents must agree first. It takes precedence over the platform's policy and the managed source setting; deleting it puts those back.
+
+The API key needs `fleet_bans:read` to read (plan, refresh and import) and `fleet_bans:write` to create, update and delete.
 
 ## Example Usage
 

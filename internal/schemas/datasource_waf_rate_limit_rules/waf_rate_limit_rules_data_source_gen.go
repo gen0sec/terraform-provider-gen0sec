@@ -155,7 +155,7 @@ func WafRateLimitRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists a workspace's WAF rate-limit rules, including ones made in the dashboard, filtered by name, action, enabled and tags.",
+		Description: "Lists a workspace's WAF rate-limit rules, including ones made in the dashboard, filtered by name, action, enabled and tags.\n\nThe API key needs `waf:read`.",
 	}
 }
 

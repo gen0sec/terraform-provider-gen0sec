@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_smart_firewall_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists the managed smart firewall rules, with whether each is on in the workspace, filtered by name, action and enabled.
+  The API key needs smart_firewall_rules:read.
 ---
 
 # gen0sec_managed_smart_firewall_rules (Data Source)
 
 Lists the managed smart firewall rules, with whether each is on in the workspace, filtered by name, action and enabled.
+
+The API key needs `smart_firewall_rules:read`.
 
 ## Example Usage
 

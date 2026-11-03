@@ -145,7 +145,7 @@ func AccessRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists a workspace's access rules, including ones made in the dashboard or by signal integrations, filtered by type, value, action, status and tags.",
+		Description: "Lists a workspace's access rules, including ones made in the dashboard or by signal integrations, filtered by type, value, action, status and tags.\n\nThe API key needs `access_rules:read`.",
 	}
 }
 

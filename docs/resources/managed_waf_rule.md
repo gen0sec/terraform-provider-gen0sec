@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_waf_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   Switches one of Gen0Sec's managed WAF rules on or off in a workspace. Managed WAF rules are off until switched on; deleting the setting switches the rule off again.
+  The API key needs waf:read to read (plan, refresh and import), waf:write to create and update, and waf:delete to delete.
 ---
 
 # gen0sec_managed_waf_rule (Resource)
 
 Switches one of Gen0Sec's managed WAF rules on or off in a workspace. Managed WAF rules are off until switched on; deleting the setting switches the rule off again.
+
+The API key needs `waf:read` to read (plan, refresh and import), `waf:write` to create and update, and `waf:delete` to delete.
 
 ## Example Usage
 

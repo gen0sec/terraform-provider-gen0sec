@@ -97,7 +97,7 @@ func ManagedSmartFirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Switches one of Gen0Sec's managed smart firewall rules on or off in a workspace. They are off until switched on; deleting the setting switches the rule off again.",
+		Description: "Switches one of Gen0Sec's managed smart firewall rules on or off in a workspace. They are off until switched on; deleting the setting switches the rule off again.\n\nThe API key needs `smart_firewall_rules:read` to read (plan, refresh and import), `smart_firewall_rules:write` to create and update, and `smart_firewall_rules:delete` to delete.",
 	}
 }
 

@@ -4,11 +4,14 @@ page_title: "gen0sec_access_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's access rules, including ones made in the dashboard or by signal integrations, filtered by type, value, action, status and tags.
+  The API key needs access_rules:read.
 ---
 
 # gen0sec_access_rules (Data Source)
 
 Lists a workspace's access rules, including ones made in the dashboard or by signal integrations, filtered by type, value, action, status and tags.
+
+The API key needs `access_rules:read`.
 
 ## Example Usage
 
