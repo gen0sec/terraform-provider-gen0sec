@@ -4,11 +4,14 @@ page_title: "gen0sec_tags Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's tags (not the managed ones), filtered by name.
+  The API key needs tags:read.
 ---
 
 # gen0sec_tags (Data Source)
 
 Lists a workspace's tags (not the managed ones), filtered by name.
+
+The API key needs `tags:read`.
 
 ## Example Usage
 

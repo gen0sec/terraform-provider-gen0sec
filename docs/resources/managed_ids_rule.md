@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_ids_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   Switches one IDS threat class (malware, exploit, recon, ...) on or off in a workspace, and sets whether a detection alerts or blocks. Classes are off until switched on; deleting the setting switches the class off again.
+  The API key needs ids_rules:read to read (plan, refresh and import), ids_rules:write to create and update, and ids_rules:delete to delete.
 ---
 
 # gen0sec_managed_ids_rule (Resource)
 
 Switches one IDS threat class (malware, exploit, recon, ...) on or off in a workspace, and sets whether a detection alerts or blocks. Classes are off until switched on; deleting the setting switches the class off again.
+
+The API key needs `ids_rules:read` to read (plan, refresh and import), `ids_rules:write` to create and update, and `ids_rules:delete` to delete.
 
 ## Example Usage
 

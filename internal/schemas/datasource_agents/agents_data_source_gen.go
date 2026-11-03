@@ -129,7 +129,7 @@ func AgentsDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists a workspace's agents as they last reported, filtered by hostname, version, mode, status and online.",
+		Description: "Lists a workspace's agents as they last reported, filtered by hostname, version, mode, status and online.\n\nThe API key needs `agents:read`.",
 	}
 }
 

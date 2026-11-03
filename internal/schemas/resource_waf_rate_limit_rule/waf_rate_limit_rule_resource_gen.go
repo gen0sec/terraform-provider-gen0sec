@@ -148,7 +148,7 @@ func WafRateLimitRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "A WAF rate-limit rule: requests matching a Wirefilter expression are counted per client, and a client that goes over the limit gets the action for a while.",
+		Description: "A WAF rate-limit rule: requests matching a Wirefilter expression are counted per client, and a client that goes over the limit gets the action for a while.\n\nThe API key needs `waf:read` to read (plan, refresh and import), `waf:write` to create and update, and `waf:delete` to delete.",
 	}
 }
 

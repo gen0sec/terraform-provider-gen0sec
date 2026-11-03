@@ -4,11 +4,14 @@ page_title: "gen0sec_smart_firewall_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   A custom smart firewall rule: a Wirefilter expression matched against connections (addresses, ports, protocols, TLS fingerprints), and what the agent does with the ones it matches.
+  The API key needs smart_firewall_rules:read to read (plan, refresh and import), smart_firewall_rules:write to create and update, and smart_firewall_rules:delete to delete.
 ---
 
 # gen0sec_smart_firewall_rule (Resource)
 
 A custom smart firewall rule: a Wirefilter expression matched against connections (addresses, ports, protocols, TLS fingerprints), and what the agent does with the ones it matches.
+
+The API key needs `smart_firewall_rules:read` to read (plan, refresh and import), `smart_firewall_rules:write` to create and update, and `smart_firewall_rules:delete` to delete.
 
 The [smart firewall expressions guide](../guides/smart-firewall-expressions) covers the expression syntax, every
 field, and how rules are evaluated.

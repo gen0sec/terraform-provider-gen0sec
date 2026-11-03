@@ -123,7 +123,7 @@ func ManagedWafRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists the managed WAF rules, with whether each is on in the workspace, filtered by name, action and enabled.",
+		Description: "Lists the managed WAF rules, with whether each is on in the workspace, filtered by name, action and enabled.\n\nThe API key needs `waf:read`.",
 	}
 }
 
