@@ -4,11 +4,14 @@ page_title: "gen0sec_tag Resource - Gen0Sec"
 subcategory: ""
 description: |-
   A workspace tag. Rules take tags by name and create missing ones; this resource sets a tag's color and description, or renames it. Creating a tag the workspace already has is a 409; import it instead (one switched off in the dashboard must be switched back on first). Deleting a tag hides it from its rules, and a tag of the same name later brings it back to them; renaming another tag to that name takes the name instead, and the deleted tag stays deleted.
+  The API key needs tags:read to read (plan, refresh and import), tags:write to create and update, and tags:delete to delete.
 ---
 
 # gen0sec_tag (Resource)
 
 A workspace tag. Rules take tags by name and create missing ones; this resource sets a tag's color and description, or renames it. Creating a tag the workspace already has is a 409; import it instead (one switched off in the dashboard must be switched back on first). Deleting a tag hides it from its rules, and a tag of the same name later brings it back to them; renaming another tag to that name takes the name instead, and the deleted tag stays deleted.
+
+The API key needs `tags:read` to read (plan, refresh and import), `tags:write` to create and update, and `tags:delete` to delete.
 
 ## Example Usage
 

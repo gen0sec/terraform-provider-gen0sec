@@ -103,7 +103,7 @@ func TagsDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists a workspace's tags (not the managed ones), filtered by name.",
+		Description: "Lists a workspace's tags (not the managed ones), filtered by name.\n\nThe API key needs `tags:read`.",
 	}
 }
 
