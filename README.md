@@ -132,6 +132,34 @@ resource "gen0sec_smart_firewall_rule" "ssh" {
 }
 ```
 
+## Firewall rules
+
+`gen0sec_firewall_rule` is the agent's L3/L4 packet filter: `direction`,
+`ip_version`, `protocol`, `source` / `destination` (an address or CIDR
+network), `source_ports` / `destination_ports` (`22` or `1024-65535`), an
+optional `tcp_flags` test, an optional `conn_state` (connection states such as
+`new` or `established,related`), and `allow`, `block`, `drop` or `reject`.
+Leave a match out to match anything, but a rule needs at least a `source`, a
+`destination` or a `conn_state`. Rules with the same `name` form one ruleset
+on the agent, evaluated in `priority` order.
+
+```hcl
+resource "gen0sec_firewall_rule" "ssh_office" {
+  workspace_id      = var.workspace_id
+  name              = "ssh"
+  direction         = "ingress"
+  ip_version        = 4
+  protocol          = "tcp"
+  source            = "198.51.100.0/24"
+  destination_ports = "22"
+  action            = "allow"
+}
+```
+
+Addresses and flags are written in canonical form (`203.0.113.0/24`, not
+`203.0.113.7/24`; `syn & ack`, not `SYN&ACK`); anything else fails with the
+form to use, so what you write is exactly what is stored.
+
 ## Plan limits
 
 On Gen0Sec's hosted service, creating a rule past your plan's limit fails
