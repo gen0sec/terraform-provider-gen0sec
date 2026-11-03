@@ -4,11 +4,14 @@ page_title: "gen0sec_waf_rate_limit_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   A WAF rate-limit rule: requests matching a Wirefilter expression are counted per client, and a client that goes over the limit gets the action for a while.
+  The API key needs waf:read to read (plan, refresh and import), waf:write to create and update, and waf:delete to delete.
 ---
 
 # gen0sec_waf_rate_limit_rule (Resource)
 
 A WAF rate-limit rule: requests matching a Wirefilter expression are counted per client, and a client that goes over the limit gets the action for a while.
+
+The API key needs `waf:read` to read (plan, refresh and import), `waf:write` to create and update, and `waf:delete` to delete.
 
 ## Example Usage
 

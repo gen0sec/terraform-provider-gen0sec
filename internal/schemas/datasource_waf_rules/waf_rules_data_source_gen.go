@@ -139,7 +139,7 @@ func WafRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The workspace the resource belongs to.",
 			},
 		},
-		Description: "Lists a workspace's custom WAF rules, including ones made in the dashboard or by signal integrations, filtered by name, action, enabled and tags.",
+		Description: "Lists a workspace's custom WAF rules, including ones made in the dashboard or by signal integrations, filtered by name, action, enabled and tags.\n\nThe API key needs `waf:read`.",
 	}
 }
 

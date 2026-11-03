@@ -4,11 +4,14 @@ page_title: "gen0sec_waf_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   A custom WAF rule: a Wirefilter expression matched against HTTP requests, and what happens to the ones it matches.
+  The API key needs waf:read to read (plan, refresh and import), waf:write to create and update, and waf:delete to delete.
 ---
 
 # gen0sec_waf_rule (Resource)
 
 A custom WAF rule: a Wirefilter expression matched against HTTP requests, and what happens to the ones it matches.
+
+The API key needs `waf:read` to read (plan, refresh and import), `waf:write` to create and update, and `waf:delete` to delete.
 
 ## Example Usage
 
