@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -96,14 +97,8 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"ip_version": schema.Int64Attribute{
 				Required:            true,
-				Description:         "Address family: 4 or 6. source and destination must be of it.",
-				MarkdownDescription: "Address family: 4 or 6. source and destination must be of it.",
-				Validators: []validator.Int64{
-					int64validator.OneOf(
-						4,
-						6,
-					),
-				},
+				Description:         "Address family: 4 or 6. source and destination must be of it. One of `4`, `6`.",
+				MarkdownDescription: "Address family: 4 or 6. source and destination must be of it. One of `4`, `6`.",
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -181,6 +176,9 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The workspace the rule belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+				},
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), "must be a UUID in lowercase, as the API returns it"),
 				},
 			},
 		},
