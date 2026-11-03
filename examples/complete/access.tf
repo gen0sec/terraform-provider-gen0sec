@@ -40,3 +40,16 @@ resource "gen0sec_access_rule" "continent" {
   action       = "block"
   description  = "blocked continent"
 }
+
+# The blocking rules, published as their own feed for the edge firewalls.
+resource "gen0sec_access_rule_list" "edge" {
+  workspace_id = var.workspace_id
+  name         = "Edge blocklist"
+  description  = "Scanners and blocked continents"
+  feed_format  = "nftables"
+  feed_family  = "v4"
+  rule_ids = concat(
+    [gen0sec_access_rule.scanner.id],
+    [for r in gen0sec_access_rule.continent : r.id],
+  )
+}
