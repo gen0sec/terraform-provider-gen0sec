@@ -4,11 +4,14 @@ page_title: "gen0sec_waf_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's custom WAF rules, including ones made in the dashboard or by signal integrations, filtered by name, action, enabled and tags.
+  The API key needs waf:read.
 ---
 
 # gen0sec_waf_rules (Data Source)
 
 Lists a workspace's custom WAF rules, including ones made in the dashboard or by signal integrations, filtered by name, action, enabled and tags.
+
+The API key needs `waf:read`.
 
 ## Example Usage
 

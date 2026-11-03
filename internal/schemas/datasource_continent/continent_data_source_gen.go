@@ -32,7 +32,7 @@ func ContinentDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The continent's name, e.g. Europe.",
 			},
 		},
-		Description: "Lists a continent's countries, for one country access rule per country. The countries come from the GeoIP data that decides which country traffic is from, so they follow it. Requires a plan with continent access rules.",
+		Description: "Lists a continent's countries, for one country access rule per country. The countries come from the GeoIP data that decides which country traffic is from, so they follow it. Requires a plan with continent access rules.\n\nThe API key needs `access_rules:read`.",
 	}
 }
 

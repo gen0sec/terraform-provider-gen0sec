@@ -4,11 +4,14 @@ page_title: "gen0sec_waf_rate_limit_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's WAF rate-limit rules, including ones made in the dashboard, filtered by name, action, enabled and tags.
+  The API key needs waf:read.
 ---
 
 # gen0sec_waf_rate_limit_rules (Data Source)
 
 Lists a workspace's WAF rate-limit rules, including ones made in the dashboard, filtered by name, action, enabled and tags.
+
+The API key needs `waf:read`.
 
 ## Example Usage
 
