@@ -115,6 +115,23 @@ it there. `enabled = false` keeps a rule without applying it.
 `gen0sec_waf_rules` and `gen0sec_waf_rate_limit_rules` list them, filtered by
 `name`, `action`, `enabled` and `tags`.
 
+## Smart firewall rules
+
+`gen0sec_smart_firewall_rule` is the same idea for connections rather than
+HTTP requests: a Wirefilter expression over addresses, ports, protocols and
+TLS fingerprints, and an action (`block`, `allow` or `log`) the agent takes.
+It has `order`, `enabled`, `expires_at` and `tags` like WAF rules, and
+`gen0sec_smart_firewall_rules` lists them.
+
+```hcl
+resource "gen0sec_smart_firewall_rule" "ssh" {
+  workspace_id = var.workspace_id
+  name         = "SSH from outside the office"
+  expression   = "tcp.dst_port == 22 and not ip.src in {198.51.100.0/24}"
+  action       = "block"
+}
+```
+
 ## Plan limits
 
 On Gen0Sec's hosted service, creating a rule past your plan's limit fails

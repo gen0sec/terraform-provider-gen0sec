@@ -36,7 +36,7 @@ output "disabled_waf_rules" {
 
 ### Optional
 
-- `action` (String) Only rules with this action. One of `block`, `allow`, `challenge`, `content_scan`, `none`.
+- `action` (String) Only rules with this action. One of `block`, `allow`, `challenge`, `content_scan`, `none`, `ratelimit`.
 - `enabled` (Boolean) Only enabled (true), or only disabled (false), rules.
 - `name` (String) Only rules with this name.
 - `tags` (Set of String) Only rules with all of these tags (names).
@@ -51,7 +51,7 @@ output "disabled_waf_rules" {
 
 Read-Only:
 
-- `action` (String) What happens to matching requests.
+- `action` (String) What happens to matching requests. ratelimit is set by signal integrations only.
 - `created_at` (String) When the rule was created (UTC).
 - `description` (String) Free-text note.
 - `enabled` (Boolean) Whether the rule applies.

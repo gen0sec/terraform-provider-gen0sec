@@ -35,7 +35,7 @@ resource "gen0sec_waf_rate_limit_rule" "login" {
 
 - `action` (String) What happens to a client over the limit. challenge requires a plan that includes it. One of `block`, `challenge`, `none`.
 - `duration` (Number) How long the action applies to a client over the limit, in seconds.
-- `expression` (String) Wirefilter expression selecting the requests that are counted, e.g. http.request.path eq "/login". Checked against the WAF scheme; an invalid one is rejected with the parser's message.
+- `expression` (String) Wirefilter expression selecting the requests that are counted, e.g. http.request.path eq "/login". Checked against the WAF scheme when set or changed; an invalid one is rejected with the parser's message.
 - `name` (String) Name shown in the dashboard.
 - `period` (Number) The counting window, in seconds.
 - `requests` (Number) How many matching requests a client may make per period.
@@ -45,8 +45,8 @@ resource "gen0sec_waf_rate_limit_rule" "login" {
 
 - `description` (String) Free-text note.
 - `enabled` (Boolean) Whether the rule applies. Defaults to `true`.
-- `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.
-- `order` (Number) Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other rate-limit rules, and an existing one keeps its place.
+- `expires_at` (String) When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.
+- `order` (Number) Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other WAF rules (custom, rate-limit and AI-generated alike, as the dashboard appends), and an existing one keeps its place.
 - `tags` (Set of String) Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.
 
 ### Read-Only
