@@ -41,7 +41,7 @@ func WafRateLimitRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Free-text note.",
 				MarkdownDescription: "Free-text note.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(1024),
+					stringvalidator.LengthBetween(1, 1024),
 				},
 			},
 			"duration": schema.Int64Attribute{
@@ -61,13 +61,13 @@ func WafRateLimitRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"expires_at": schema.StringAttribute{
 				Optional:            true,
-				Description:         "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.",
-				MarkdownDescription: "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.",
+				Description:         "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.",
+				MarkdownDescription: "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.",
 			},
 			"expression": schema.StringAttribute{
 				Required:            true,
-				Description:         "Wirefilter expression selecting the requests that are counted, e.g. http.request.path eq \"/login\". Checked against the WAF scheme; an invalid one is rejected with the parser's message.",
-				MarkdownDescription: "Wirefilter expression selecting the requests that are counted, e.g. http.request.path eq \"/login\". Checked against the WAF scheme; an invalid one is rejected with the parser's message.",
+				Description:         "Wirefilter expression selecting the requests that are counted, e.g. http.request.path eq \"/login\". Checked against the WAF scheme when set or changed; an invalid one is rejected with the parser's message.",
+				MarkdownDescription: "Wirefilter expression selecting the requests that are counted, e.g. http.request.path eq \"/login\". Checked against the WAF scheme when set or changed; an invalid one is rejected with the parser's message.",
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 16384),
 				},
@@ -91,8 +91,8 @@ func WafRateLimitRuleResourceSchema(ctx context.Context) schema.Schema {
 			"order": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other rate-limit rules, and an existing one keeps its place.",
-				MarkdownDescription: "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other rate-limit rules, and an existing one keeps its place.",
+				Description:         "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other WAF rules (custom, rate-limit and AI-generated alike, as the dashboard appends), and an existing one keeps its place.",
+				MarkdownDescription: "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other WAF rules (custom, rate-limit and AI-generated alike, as the dashboard appends), and an existing one keeps its place.",
 				PlanModifiers: []planmodifier.Int64{
 					int64planmodifier.UseStateForUnknown(),
 				},

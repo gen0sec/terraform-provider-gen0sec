@@ -12,9 +12,11 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/crud"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_access_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_smart_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_access_rule"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_smart_firewall_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rate_limit_rule"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/resource_waf_rule"
 )
@@ -29,6 +31,16 @@ func generatedResources() []func() resource.Resource {
 				PathParams: []string{"workspace_id"},
 				Writable:   []string{"action", "description", "expires_at", "tags", "type", "value"},
 				Schema:     resource_access_rule.AccessRuleResourceSchema,
+			})
+		},
+		func() resource.Resource {
+			return crud.NewResource[resource_smart_firewall_rule.SmartFirewallRuleModel](crud.Spec{
+				TypeName:   "smart_firewall_rule",
+				CreatePath: "/management/v1/workspaces/{workspace_id}/smart-firewall-rules",
+				ItemPath:   "/management/v1/workspaces/{workspace_id}/smart-firewall-rules/{id}",
+				PathParams: []string{"workspace_id"},
+				Writable:   []string{"action", "description", "enabled", "expires_at", "expression", "name", "order", "tags"},
+				Schema:     resource_smart_firewall_rule.SmartFirewallRuleResourceSchema,
 			})
 		},
 		func() resource.Resource {
@@ -70,6 +82,15 @@ func generatedDataSources() []func() datasource.DataSource {
 				TypeName: "continent",
 				Path:     "/management/v1/continents/{code}",
 				Schema:   datasource_continent.ContinentDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_smart_firewall_rules.SmartFirewallRulesModel](crud.DataSourceSpec{
+				TypeName: "smart_firewall_rules",
+				Path:     "/management/v1/workspaces/{workspace_id}/smart-firewall-rules",
+				Items:    "rules",
+				Filters:  []string{"action", "enabled", "name", "tags"},
+				Schema:   datasource_smart_firewall_rules.SmartFirewallRulesDataSourceSchema,
 			})
 		},
 		func() datasource.DataSource {

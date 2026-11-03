@@ -25,8 +25,8 @@ func WafRuleResourceSchema(ctx context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"action": schema.StringAttribute{
 				Required:            true,
-				Description:         "What happens to matching requests. challenge and content_scan require a plan that includes them. One of `block`, `allow`, `challenge`, `content_scan`, `none`.",
-				MarkdownDescription: "What happens to matching requests. challenge and content_scan require a plan that includes them. One of `block`, `allow`, `challenge`, `content_scan`, `none`.",
+				Description:         "What happens to matching requests. challenge and content_scan require a plan that includes them. ratelimit is set by signal integrations only: a rule that has it keeps it on replace, but neither a create nor a replace can switch a rule to it. One of `block`, `allow`, `challenge`, `content_scan`, `none`, `ratelimit`.",
+				MarkdownDescription: "What happens to matching requests. challenge and content_scan require a plan that includes them. ratelimit is set by signal integrations only: a rule that has it keeps it on replace, but neither a create nor a replace can switch a rule to it. One of `block`, `allow`, `challenge`, `content_scan`, `none`, `ratelimit`.",
 			},
 			"created_at": schema.StringAttribute{
 				Computed:            true,
@@ -41,7 +41,7 @@ func WafRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Free-text note.",
 				MarkdownDescription: "Free-text note.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(1024),
+					stringvalidator.LengthBetween(1, 1024),
 				},
 			},
 			"enabled": schema.BoolAttribute{
@@ -53,13 +53,13 @@ func WafRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"expires_at": schema.StringAttribute{
 				Optional:            true,
-				Description:         "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.",
-				MarkdownDescription: "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating.",
+				Description:         "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.",
+				MarkdownDescription: "When the rule stops applying, in UTC with whole seconds (2026-12-31T23:59:59Z). Must be in the future when creating, and for an enabled rule.",
 			},
 			"expression": schema.StringAttribute{
 				Required:            true,
-				Description:         "Wirefilter expression matched against each HTTP request, e.g. http.request.path contains \"/wp-admin\". Checked against the WAF scheme; an invalid one is rejected with the parser's message.",
-				MarkdownDescription: "Wirefilter expression matched against each HTTP request, e.g. http.request.path contains \"/wp-admin\". Checked against the WAF scheme; an invalid one is rejected with the parser's message.",
+				Description:         "Wirefilter expression matched against each HTTP request, e.g. http.request.path contains \"/wp-admin\". Checked against the WAF scheme when set or changed; an invalid one is rejected with the parser's message.",
+				MarkdownDescription: "Wirefilter expression matched against each HTTP request, e.g. http.request.path contains \"/wp-admin\". Checked against the WAF scheme when set or changed; an invalid one is rejected with the parser's message.",
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 16384),
 				},
@@ -83,8 +83,8 @@ func WafRuleResourceSchema(ctx context.Context) schema.Schema {
 			"order": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other custom rules, and an existing one keeps its place.",
-				MarkdownDescription: "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other custom rules, and an existing one keeps its place.",
+				Description:         "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other WAF rules (custom, rate-limit and AI-generated alike, as the dashboard appends), and an existing one keeps its place.",
+				MarkdownDescription: "Evaluation order: lower runs first; managed rules run at 100. Left out, a new rule goes after the workspace's other WAF rules (custom, rate-limit and AI-generated alike, as the dashboard appends), and an existing one keeps its place.",
 				PlanModifiers: []planmodifier.Int64{
 					int64planmodifier.UseStateForUnknown(),
 				},
