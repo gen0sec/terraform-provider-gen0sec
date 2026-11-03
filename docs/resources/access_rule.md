@@ -4,11 +4,14 @@ page_title: "gen0sec_access_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   An access rule allows or blocks traffic from an IP address or network, an autonomous system (ASN) or a country, in one workspace.
+  The API key needs access_rules:read to read (plan, refresh and import), access_rules:write to create and update, and access_rules:delete to delete.
 ---
 
 # gen0sec_access_rule (Resource)
 
 An access rule allows or blocks traffic from an IP address or network, an autonomous system (ASN) or a country, in one workspace.
+
+The API key needs `access_rules:read` to read (plan, refresh and import), `access_rules:write` to create and update, and `access_rules:delete` to delete.
 
 ## Example Usage
 

@@ -116,7 +116,7 @@ func AccessRuleListResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "An access rule list is a named group of access rules, published as its own threat feed (/v1/threat/feeds/{slug}) so each firewall can pull its own subset. Lists don't change what is enforced.",
+		Description: "An access rule list is a named group of access rules, published as its own threat feed (/v1/threat/feeds/{slug}) so each firewall can pull its own subset. Lists don't change what is enforced.\n\nThe API key needs `access_rules:read` to read (plan, refresh and import), `access_rules:write` to create and update, and `access_rules:delete` to delete.",
 	}
 }
 
