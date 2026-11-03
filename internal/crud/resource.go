@@ -139,12 +139,54 @@ func (r *Resource[M]) Update(ctx context.Context, req resource.UpdateRequest, re
 		return
 	}
 	res, err := r.client.Do(ctx, http.MethodPut, p, toBody(&plan, r.spec.Writable), ifMatch(&state))
+	if isConflict(err) && MaybeApplied(err) {
+		res, err = r.appliedUpdate(ctx, p, &plan, err)
+	}
 	if err != nil {
 		r.apiError(&resp.Diagnostics, "update", err)
 		return
 	}
 	fromJSON(&plan, res.Body)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+}
+
+// appliedUpdate handles a retried update that failed its If-Match: the
+// attempt before may have been applied, which moved the version on. It reads
+// the object, and if it holds the plan, that attempt was the change and the
+// update succeeded. Otherwise it was changed elsewhere, and conflict stands.
+func (r *Resource[M]) appliedUpdate(ctx context.Context, path string, plan *M, conflict error) (*response, error) {
+	res, err := r.client.Do(ctx, http.MethodGet, path, nil, nil)
+	if err != nil || !holdsPlan(plan, res.Body, r.spec.Writable) {
+		return nil, conflict
+	}
+	return res, nil
+}
+
+// holdsPlan reports whether obj, as the API represents it, has the planned
+// value of every writable attribute the plan knows.
+func holdsPlan[M any](plan *M, obj map[string]any, writable []string) bool {
+	got := *plan
+	fromJSON(&got, obj)
+	want, have := fields(plan), fields(&got)
+	for _, name := range writable {
+		fv, ok := want[name]
+		if !ok {
+			continue
+		}
+		w, ok := fv.Interface().(attr.Value)
+		if !ok || w.IsUnknown() {
+			continue
+		}
+		if !w.Equal(have[name].Interface().(attr.Value)) {
+			return false
+		}
+	}
+	return true
+}
+
+func isConflict(err error) bool {
+	var p *Problem
+	return errors.As(err, &p) && p.Status == http.StatusPreconditionFailed
 }
 
 func (r *Resource[M]) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -158,6 +200,8 @@ func (r *Resource[M]) Delete(ctx context.Context, req resource.DeleteRequest, re
 		return
 	}
 	_, err = r.client.Do(ctx, http.MethodDelete, p, nil, ifMatch(&state))
+	// Already gone, deleted in the dashboard or by an attempt whose response
+	// was lost, is what was asked for.
 	if err != nil && !IsNotFound(err) {
 		r.apiError(&resp.Diagnostics, "delete", err)
 	}

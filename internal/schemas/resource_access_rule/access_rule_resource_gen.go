@@ -67,8 +67,8 @@ func AccessRuleResourceSchema(ctx context.Context) schema.Schema {
 			"tags": schema.SetAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
-				Description:         "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.",
-				MarkdownDescription: "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag. Leaving it out removes every tag.",
+				Description:         "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.",
+				MarkdownDescription: "Names of the tags on the rule: workspace or managed tags, matched by name. A name no tag has creates a workspace tag; a tag switched off in the dashboard is refused. Leaving it out removes every tag.",
 				Validators: []validator.Set{
 					setvalidator.SizeAtMost(64),
 				},
