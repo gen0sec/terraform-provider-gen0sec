@@ -184,7 +184,7 @@ func FirewallRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The workspace the resource belongs to.",
 			},
 		},
-		Description: "Lists a workspace's firewall rules, including ones made in the dashboard, filtered by name, direction, protocol, action, enabled and tags.",
+		Description: "Lists a workspace's firewall rules, including ones made in the dashboard, filtered by name, direction, protocol, action, enabled and tags.\n\nThe API key needs `firewall_rules:read`.",
 	}
 }
 

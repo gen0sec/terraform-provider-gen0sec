@@ -4,11 +4,14 @@ page_title: "gen0sec_firewall_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's firewall rules, including ones made in the dashboard, filtered by name, direction, protocol, action, enabled and tags.
+  The API key needs firewall_rules:read.
 ---
 
 # gen0sec_firewall_rules (Data Source)
 
 Lists a workspace's firewall rules, including ones made in the dashboard, filtered by name, direction, protocol, action, enabled and tags.
+
+The API key needs `firewall_rules:read`.
 
 ## Example Usage
 

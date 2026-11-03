@@ -184,7 +184,7 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "An L3/L4 firewall rule the agent enforces in the kernel: addresses, ports, protocol, TCP flags and connection state to match, and whether matching packets are allowed, dropped or rejected.",
+		Description: "An L3/L4 firewall rule the agent enforces in the kernel: addresses, ports, protocol, TCP flags and connection state to match, and whether matching packets are allowed, dropped or rejected.\n\nThe API key needs `firewall_rules:read` to read (plan, refresh and import), `firewall_rules:write` to create and update, and `firewall_rules:delete` to delete.",
 	}
 }
 

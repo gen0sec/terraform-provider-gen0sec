@@ -4,11 +4,14 @@ page_title: "gen0sec_firewall_rule Resource - Gen0Sec"
 subcategory: ""
 description: |-
   An L3/L4 firewall rule the agent enforces in the kernel: addresses, ports, protocol, TCP flags and connection state to match, and whether matching packets are allowed, dropped or rejected.
+  The API key needs firewall_rules:read to read (plan, refresh and import), firewall_rules:write to create and update, and firewall_rules:delete to delete.
 ---
 
 # gen0sec_firewall_rule (Resource)
 
 An L3/L4 firewall rule the agent enforces in the kernel: addresses, ports, protocol, TCP flags and connection state to match, and whether matching packets are allowed, dropped or rejected.
+
+The API key needs `firewall_rules:read` to read (plan, refresh and import), `firewall_rules:write` to create and update, and `firewall_rules:delete` to delete.
 
 ## Example Usage
 
