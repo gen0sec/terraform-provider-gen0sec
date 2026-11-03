@@ -4,14 +4,14 @@ page_title: "gen0sec_fleet_ban_policies Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's fleet-ban policies, filtered by source and eligible.
-  The API key needs fleet_bans:read.
+  The API key needs fleet_ban_policies:read.
 ---
 
 # gen0sec_fleet_ban_policies (Data Source)
 
 Lists a workspace's fleet-ban policies, filtered by source and eligible.
 
-The API key needs `fleet_bans:read`.
+The API key needs `fleet_ban_policies:read`.
 
 ## Example Usage
 

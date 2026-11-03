@@ -39,6 +39,11 @@ resource "gen0sec_access_rule" "scanner" {
 }
 ```
 
+`gen0sec_tag` manages a tag itself: its color, description, or a rename.
+Refer to it from rules (`tags = [gen0sec_tag.scanners.name]`) so a rename
+reaches them in the same apply. Destroying a tag archives it, as the
+dashboard does; the API key needs the `tags` permissions.
+
 ## Finding rules
 
 `gen0sec_access_rules` lists a workspace's rules, filtered by any of `type`,
@@ -247,8 +252,15 @@ export GEN0SEC_CA_CERTIFICATE=$(cat ca.pem)  # only for a private CA
 export GEN0SEC_API_KEY=...
 export GEN0SEC_TEST_WORKSPACE_ID=...         # the key's workspace
 export GEN0SEC_TEST_STAGING_WORKSPACE_ID=... # a workspace the key is not bound to
+export GEN0SEC_TEST_MANAGED_WAF_RULE=...     # optional, see below
 go test ./...
 ```
+
+The managed rule tests need the catalogues to hold an IDS threat class
+`recon`, fleet-ban sources `waf` and `geoip`, and a managed WAF rule named
+`GEN0SEC_TEST_MANAGED_WAF_RULE` (default `WP-01 Login`). The managed smart
+firewall rule test uses the first rule in its catalogue, and is skipped when
+that catalogue is empty.
 
 They cover create, import, in-place update, unsetting an optional field,
 drift from a dashboard edit, recreation after a dashboard delete, canonical

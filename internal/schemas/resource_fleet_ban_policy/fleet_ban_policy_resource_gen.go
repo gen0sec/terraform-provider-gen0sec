@@ -83,7 +83,7 @@ func FleetBanPolicyResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "A workspace's own fleet-ban policy for one ban source: whether bans from it are promoted to every agent in the workspace, and how many agents must agree first. It takes precedence over the platform's policy and the managed source setting; deleting it puts those back.\n\nThe API key needs `fleet_bans:read` to read (plan, refresh and import) and `fleet_bans:write` to create, update and delete.",
+		Description: "A workspace's own fleet-ban policy for one ban source: whether bans from it are promoted to every agent in the workspace, and how many agents must agree first. It takes precedence over the platform's policy and the managed source setting; deleting it puts those back.\n\nThe API key needs `fleet_ban_policies:read` to read (plan, refresh and import), `fleet_ban_policies:write` to create and update, and `fleet_ban_policies:delete` to delete.",
 	}
 }
 
