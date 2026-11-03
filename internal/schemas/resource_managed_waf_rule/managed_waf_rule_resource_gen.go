@@ -97,7 +97,7 @@ func ManagedWafRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Switches one of Gen0Sec's managed WAF rules on or off in a workspace. Managed WAF rules are off until switched on; deleting the setting switches the rule off again.",
+		Description: "Switches one of Gen0Sec's managed WAF rules on or off in a workspace. Managed WAF rules are off until switched on; deleting the setting switches the rule off again.\n\nThe API key needs `waf:read` to read (plan, refresh and import), `waf:write` to create and update, and `waf:delete` to delete.",
 	}
 }
 

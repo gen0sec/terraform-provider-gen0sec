@@ -4,11 +4,14 @@ page_title: "gen0sec_managed_ids_rules Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists the IDS threat classes, with whether each is on in the workspace and its effective tier, filtered by threat class, name and enabled.
+  The API key needs ids_rules:read.
 ---
 
 # gen0sec_managed_ids_rules (Data Source)
 
 Lists the IDS threat classes, with whether each is on in the workspace and its effective tier, filtered by threat class, name and enabled.
+
+The API key needs `ids_rules:read`.
 
 ## Example Usage
 

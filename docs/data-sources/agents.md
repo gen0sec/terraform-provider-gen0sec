@@ -4,11 +4,14 @@ page_title: "gen0sec_agents Data Source - Gen0Sec"
 subcategory: ""
 description: |-
   Lists a workspace's agents as they last reported, filtered by hostname, version, mode, status and online.
+  The API key needs agents:read.
 ---
 
 # gen0sec_agents (Data Source)
 
 Lists a workspace's agents as they last reported, filtered by hostname, version, mode, status and online.
+
+The API key needs `agents:read`.
 
 ## Example Usage
 
