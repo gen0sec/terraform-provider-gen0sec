@@ -160,6 +160,32 @@ Addresses and flags are written in canonical form (`203.0.113.0/24`, not
 `203.0.113.7/24`; `syn & ack`, not `SYN&ACK`); anything else fails with the
 form to use, so what you write is exactly what is stored.
 
+## Managed rules
+
+Gen0Sec maintains catalogues of managed rules: WAF rules, smart firewall
+rules, IDS threat classes and fleet-ban sources. A setting resource switches
+one on or off in a workspace (and for IDS sets `tier_override`, for fleet-ban
+sources `min_agents_override`). Find the catalogue entry with the matching
+data source, which lists every entry with its state in the workspace:
+
+```hcl
+data "gen0sec_managed_waf_rules" "all" {
+  workspace_id = var.workspace_id
+}
+
+resource "gen0sec_managed_waf_rule" "all" {
+  for_each        = toset(data.gen0sec_managed_waf_rules.all.ids)
+  workspace_id    = var.workspace_id
+  managed_rule_id = each.value
+}
+```
+
+Destroying a setting puts the platform default back: managed WAF rules,
+smart firewall rules and IDS classes are off by default, fleet-ban sources
+on. Creating one for an entry already switched in the dashboard takes that
+switch over. `gen0sec_fleet_ban_policy` is a workspace's own policy for a ban
+source, which takes precedence over both.
+
 ## Plan limits
 
 On Gen0Sec's hosted service, creating a rule past your plan's limit fails

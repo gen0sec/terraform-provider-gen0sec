@@ -8,11 +8,14 @@ package datasource_access_rules
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -109,8 +112,8 @@ func AccessRulesDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "The items on this page, in the list's order: oldest first unless the operation says otherwise.",
-				MarkdownDescription: "The items on this page, in the list's order: oldest first unless the operation says otherwise.",
+				Description:         "All matching rules, oldest first.",
+				MarkdownDescription: "All matching rules, oldest first.",
 			},
 			"status": schema.StringAttribute{
 				Optional:            true,
@@ -135,8 +138,11 @@ func AccessRulesDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_id": schema.StringAttribute{
 				Required:            true,
-				Description:         "The workspace the resource belongs to.",
-				MarkdownDescription: "The workspace the resource belongs to.",
+				Description:         "The workspace to list from.",
+				MarkdownDescription: "The workspace to list from.",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), "must be a UUID in lowercase, as the API returns it"),
+				},
 			},
 		},
 		Description: "Lists a workspace's access rules, including ones made in the dashboard or by signal integrations, filtered by type, value, action, status and tags.\n\nThe API key needs `access_rules:read`.",
