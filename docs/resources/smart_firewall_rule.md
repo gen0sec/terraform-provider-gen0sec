@@ -13,6 +13,9 @@ A custom smart firewall rule: a Wirefilter expression matched against connection
 
 The API key needs `smart_firewall_rules:read` to read (plan, refresh and import), `smart_firewall_rules:write` to create and update, and `smart_firewall_rules:delete` to delete.
 
+The [smart firewall expressions guide](../guides/smart-firewall-expressions) covers the expression syntax, every
+field, and how rules are evaluated.
+
 ## Example Usage
 
 ```terraform
