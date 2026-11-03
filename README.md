@@ -186,6 +186,12 @@ on. Creating one for an entry already switched in the dashboard takes that
 switch over. `gen0sec_fleet_ban_policy` is a workspace's own policy for a ban
 source, which takes precedence over both.
 
+## Agents
+
+`gen0sec_agents` lists a workspace's agents as they last reported (hostname,
+version, mode, status, addresses), filtered by any of `hostname`, `version`,
+`mode`, `status` and `online` (agents with all of them).
+
 ## Plan limits
 
 On Gen0Sec's hosted service, creating a rule past your plan's limit fails
