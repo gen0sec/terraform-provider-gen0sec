@@ -123,7 +123,7 @@ func ManagedFleetBanSourcesDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "Lists the fleet-ban sources, with the platform's policy and the workspace's setting for each, filtered by source and enabled.\n\nThe API key needs `fleet_bans:read`.",
+		Description: "Lists the fleet-ban sources, with the platform's policy and the workspace's setting for each, filtered by source and enabled.\n\nThe API key needs `fleet_ban_policies:read`.",
 	}
 }
 

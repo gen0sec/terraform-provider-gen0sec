@@ -144,7 +144,7 @@ resource "gen0sec_waf_rule" "bad" {
   action       = "block"
 }
 `, ws),
-			ExpectError: regexp.MustCompile(`(?s)expression.*expected a field name`),
+			ExpectError: regexp.MustCompile(`(?s)validation_failed.*expression`),
 		}},
 	})
 }
