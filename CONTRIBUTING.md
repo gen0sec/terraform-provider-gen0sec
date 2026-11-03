@@ -17,6 +17,32 @@ The rest of this page is for working on the provider.
   schemas, kept in sync with the API by Gen0Sec. Don't edit them by hand;
   changes there are overwritten.
 
+## Adding or removing a resource
+
+Schema changes arrive as an `api-sync` pull request, opened for each Gen0Sec
+release that changes the API. It regenerates `internal/schemas`,
+`internal/provider/resources_gen.go` and `docs/`. The rest is written by hand,
+as commits on that pull request; merge it before the next release, which
+replaces the branch.
+
+For a new resource:
+
+- `examples/resources/gen0sec_<name>/resource.tf` and `import.sh`, and
+  `examples/data-sources/gen0sec_<names>/data-source.tf`. The Registry page
+  has no example or import section without them.
+- An acceptance test, `internal/provider/<name>_acc_test.go`: create, import,
+  update, unset an optional field, and an empty plan after every apply (see
+  `tag_acc_test.go`).
+- Its row in the permission tables in `README.md` and
+  `templates/index.md.tmpl`.
+- `**New Resource:**` and `**New Data Source:**` lines in `CHANGELOG.md`.
+- `make docs`.
+
+For a removed resource, or a removed or renamed attribute: delete its
+examples, acceptance tests, permission rows and any use in
+`examples/complete`, add a `BREAKING CHANGES:` entry to `CHANGELOG.md` (a new
+minor version while the provider is 0.x), and run `make docs`.
+
 ## Building
 
 ```bash
