@@ -131,7 +131,7 @@ func (p *gen0secProvider) Configure(ctx context.Context, req provider.ConfigureR
 }
 
 func (p *gen0secProvider) Resources(context.Context) []func() resource.Resource {
-	return generatedResources()
+	return append(generatedResources(), rulesetResources()...)
 }
 
 func (p *gen0secProvider) DataSources(context.Context) []func() datasource.DataSource {

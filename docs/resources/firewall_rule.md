@@ -18,6 +18,10 @@ The API key needs `firewall_rules:read` to read (plan, refresh and import), `fir
 ```terraform
 # SSH only from the office; everything else to port 22 is dropped. Both rules
 # are one ruleset on the agent (same name), the allow first.
+#
+# Separate resources reach the agent one at a time, so it can run the drop
+# before the allow exists. For rules that protect each other, use
+# gen0sec_firewall_ruleset, which writes them as one change.
 resource "gen0sec_firewall_rule" "ssh_office" {
   workspace_id      = var.workspace_id
   name              = "ssh"

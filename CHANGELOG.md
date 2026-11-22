@@ -8,6 +8,7 @@ FEATURES:
 * **New Resource:** `gen0sec_waf_rate_limit_rule`
 * **New Resource:** `gen0sec_smart_firewall_rule`
 * **New Resource:** `gen0sec_firewall_rule`
+* **New Resource:** `gen0sec_firewall_ruleset`: every firewall rule with one name, created, changed and destroyed as one change, so agents never enforce part of it
 * **New Resource:** `gen0sec_managed_waf_rule`
 * **New Resource:** `gen0sec_managed_smart_firewall_rule`
 * **New Resource:** `gen0sec_managed_ids_rule`

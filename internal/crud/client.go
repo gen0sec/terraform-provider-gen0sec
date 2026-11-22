@@ -116,6 +116,39 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 	return nil, lastErr
 }
 
+// DoOnce sends a request that must not be repeated once the server may have
+// applied it, such as a batch, which has no Idempotency-Key. Only a 429, which
+// applied nothing, is retried. A failure the server may have applied
+// satisfies MaybeApplied.
+func (c *Client) DoOnce(ctx context.Context, method, path string, body any, headers map[string]string) (*response, error) {
+	var payload []byte
+	if body != nil {
+		var err error
+		if payload, err = json.Marshal(body); err != nil {
+			return nil, err
+		}
+	}
+	for attempt := 1; ; attempt++ {
+		res, retry, err := c.once(ctx, method, path, payload, headers)
+		if err == nil {
+			return res, nil
+		}
+		var p *Problem
+		if errors.As(err, &p) && p.Status == http.StatusTooManyRequests && attempt < maxAttempts {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(backoff(attempt)):
+			}
+			continue
+		}
+		if retry {
+			return nil, &afterRetryError{err}
+		}
+		return nil, err
+	}
+}
+
 // afterRetryError is the error of a request that was retried after an
 // attempt the server may have applied.
 type afterRetryError struct{ err error }
