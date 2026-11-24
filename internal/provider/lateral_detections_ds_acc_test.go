@@ -10,6 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
+// The workspace may have no open detection, so the list may be empty: this
+// only shows that the data source reads and decodes, a smoke test.
 func TestAccLateralDetectionsDataSource(t *testing.T) {
 	ws := env(t, "GEN0SEC_TEST_WORKSPACE_ID")
 	resource.Test(t, resource.TestCase{

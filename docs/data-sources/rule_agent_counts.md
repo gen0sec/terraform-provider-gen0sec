@@ -3,13 +3,13 @@
 page_title: "gen0sec_rule_agent_counts Data Source - Gen0Sec"
 subcategory: ""
 description: |-
-  For each live rule of one kind, how many of the workspace's agents load it, given the rule's segment tags and each agent's include and exclude selectors. An untagged rule applies to every agent. An agent that does not report rule tags loads everything. Agents silent for longer than CAPABILITY_STALE_AFTER_SECONDS (default one hour) are not counted.
+  For each live rule of one kind, how many of the workspace's agents load it, given the rule's segment tags and each agent's include and exclude selectors. An untagged rule applies to every agent. An agent that does not report rule tags loads everything. Agents not seen within the API's stale window (one hour by default) are not counted.
   The API key needs agents:read.
 ---
 
 # gen0sec_rule_agent_counts (Data Source)
 
-For each live rule of one kind, how many of the workspace's agents load it, given the rule's segment tags and each agent's include and exclude selectors. An untagged rule applies to every agent. An agent that does not report rule tags loads everything. Agents silent for longer than CAPABILITY_STALE_AFTER_SECONDS (default one hour) are not counted.
+For each live rule of one kind, how many of the workspace's agents load it, given the rule's segment tags and each agent's include and exclude selectors. An untagged rule applies to every agent. An agent that does not report rule tags loads everything. Agents not seen within the API's stale window (one hour by default) are not counted.
 
 The API key needs `agents:read`.
 
@@ -32,11 +32,8 @@ output "rules_loaded_by_no_agent" {
 
 ### Required
 
-- `workspace_id` (String) The workspace to list from.
-
-### Optional
-
 - `kind` (String) The kind of rule. Required. One of `waf_rule`, `access_rule`, `smart_firewall_rule`, `firewall_rule`.
+- `workspace_id` (String) The workspace to list from.
 
 ### Read-Only
 

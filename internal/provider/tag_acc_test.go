@@ -108,9 +108,42 @@ data "gen0sec_tags" "seg" {
 				),
 			},
 			{
+				// Left out, an existing tag keeps its setting; the plan after the
+				// apply must be empty.
+				Config: config(""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("gen0sec_tag.seg", "segment", "true"),
+					resource.TestCheckResourceAttr("data.gen0sec_tags.seg", "tags.0.segment", "true"),
+				),
+			},
+			{
 				Config: config("segment = false"),
 				Check:  resource.TestCheckResourceAttr("gen0sec_tag.seg", "segment", "false"),
 			},
 		},
+	})
+}
+
+// Left out on create, a tag is not a segment.
+func TestAccTagSegmentOmitted(t *testing.T) {
+	ws := env(t, "GEN0SEC_TEST_WORKSPACE_ID")
+	key := env(t, "GEN0SEC_API_KEY")
+	name := fmt.Sprintf("tf-acc-seg-%d", time.Now().UnixNano())
+	var path string
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy:             goneAfterDestroy(key, &path),
+		Steps: []resource.TestStep{{
+			Config: fmt.Sprintf(`
+resource "gen0sec_tag" "seg" {
+  workspace_id = %[1]q
+  name         = %[2]q
+}
+`, ws, name),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("gen0sec_tag.seg", "segment", "false"),
+				func(s *terraform.State) (err error) { path, err = itemPath("tags")(s, "gen0sec_tag.seg"); return err },
+			),
+		}},
 	})
 }

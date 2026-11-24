@@ -71,7 +71,7 @@ func RuleAgentCountsDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The IDs of the rule agent counts found, in the order of counts.",
 			},
 			"kind": schema.StringAttribute{
-				Optional:            true,
+				Required:            true,
 				Description:         "The kind of rule. Required. One of `waf_rule`, `access_rule`, `smart_firewall_rule`, `firewall_rule`.",
 				MarkdownDescription: "The kind of rule. Required. One of `waf_rule`, `access_rule`, `smart_firewall_rule`, `firewall_rule`.",
 			},
@@ -84,7 +84,7 @@ func RuleAgentCountsDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
-		Description: "For each live rule of one kind, how many of the workspace's agents load it, given the rule's segment tags and each agent's include and exclude selectors. An untagged rule applies to every agent. An agent that does not report rule tags loads everything. Agents silent for longer than CAPABILITY_STALE_AFTER_SECONDS (default one hour) are not counted.\n\nThe API key needs `agents:read`.",
+		Description: "For each live rule of one kind, how many of the workspace's agents load it, given the rule's segment tags and each agent's include and exclude selectors. An untagged rule applies to every agent. An agent that does not report rule tags loads everything. Agents not seen within the API's stale window (one hour by default) are not counted.\n\nThe API key needs `agents:read`.",
 	}
 }
 
