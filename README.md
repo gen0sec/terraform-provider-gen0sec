@@ -80,7 +80,7 @@ need `read`.
 | `gen0sec_firewall_rule` | `firewall_rules:read` / `:write` / `:delete` |
 | `gen0sec_managed_ids_rule` | `ids_rules:read` / `:write` / `:delete` |
 | `gen0sec_managed_fleet_ban_source`, `gen0sec_fleet_ban_policy` | `fleet_ban_policies:read` / `:write` / `:delete` |
-| `gen0sec_agents` | `agents:read` |
+| `gen0sec_agents`, `gen0sec_rule_agent_counts` | `agents:read` |
 | `gen0sec_tag` | `tags:read` / `:write` / `:delete` |
 
 A rule's `tags` need only the rule's own `write`, including for tags they create.

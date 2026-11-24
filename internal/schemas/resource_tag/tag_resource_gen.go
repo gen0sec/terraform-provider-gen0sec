@@ -64,6 +64,11 @@ func TagResourceSchema(ctx context.Context) schema.Schema {
 					stringvalidator.LengthBetween(1, 64),
 				},
 			},
+			"segment": schema.BoolAttribute{
+				Optional:            true,
+				Description:         "Make this a segment tag: rules that carry it go to the agents that carry the same tag. The name must be 1 to 64 characters of a-z, 0-9, _ and -, or this is a 422 (rename the tag first; nothing is renamed for you). Left out, a new tag is not one and an existing tag keeps its setting. Switching it off, renaming the tag or deleting it is a 409 while any rule carries the tag. All rules of one ruleset (same name) must carry the same segment tags.",
+				MarkdownDescription: "Make this a segment tag: rules that carry it go to the agents that carry the same tag. The name must be 1 to 64 characters of a-z, 0-9, _ and -, or this is a 422 (rename the tag first; nothing is renamed for you). Left out, a new tag is not one and an existing tag keeps its setting. Switching it off, renaming the tag or deleting it is a 409 while any rule carries the tag. All rules of one ruleset (same name) must carry the same segment tags.",
+			},
 			"slug": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The name in lowercase with dashes, derived from it.",
@@ -101,6 +106,7 @@ type TagModel struct {
 	Description types.String `tfsdk:"description"`
 	Id          types.String `tfsdk:"id"`
 	Name        types.String `tfsdk:"name"`
+	Segment     types.Bool   `tfsdk:"segment"`
 	Slug        types.String `tfsdk:"slug"`
 	UpdatedAt   types.String `tfsdk:"updated_at"`
 	Version     types.Int64  `tfsdk:"version"`

@@ -16,10 +16,12 @@ import (
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_continent"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_fleet_ban_policies"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_lateral_detections"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_fleet_ban_sources"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_ids_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_smart_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_managed_waf_rules"
+	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_rule_agent_counts"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_smart_firewall_rules"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_tags"
 	"github.com/gen0sec/terraform-provider-gen0sec/internal/schemas/datasource_waf_rate_limit_rules"
@@ -136,7 +138,7 @@ func generatedResources() []func() resource.Resource {
 				CreatePath: "/management/v1/workspaces/{workspace_id}/tags",
 				ItemPath:   "/management/v1/workspaces/{workspace_id}/tags/{id}",
 				PathParams: []string{"workspace_id"},
-				Writable:   []string{"color", "description", "name"},
+				Writable:   []string{"color", "description", "name", "segment"},
 				Schema:     resource_tag.TagResourceSchema,
 			})
 		},
@@ -218,6 +220,15 @@ func generatedDataSources() []func() datasource.DataSource {
 			})
 		},
 		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_lateral_detections.LateralDetectionsModel](crud.DataSourceSpec{
+				TypeName: "lateral_detections",
+				Path:     "/management/v1/workspaces/{workspace_id}/lateral-detections",
+				Items:    "detections",
+				Filters:  []string{"cluster", "rule_id", "status"},
+				Schema:   datasource_lateral_detections.LateralDetectionsDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
 			return crud.NewDataSource[datasource_managed_fleet_ban_sources.ManagedFleetBanSourcesModel](crud.DataSourceSpec{
 				TypeName: "managed_fleet_ban_sources",
 				Path:     "/management/v1/workspaces/{workspace_id}/managed-fleet-ban-sources",
@@ -251,6 +262,15 @@ func generatedDataSources() []func() datasource.DataSource {
 				Items:    "rules",
 				Filters:  []string{"action", "enabled", "name"},
 				Schema:   datasource_managed_waf_rules.ManagedWafRulesDataSourceSchema,
+			})
+		},
+		func() datasource.DataSource {
+			return crud.NewDataSource[datasource_rule_agent_counts.RuleAgentCountsModel](crud.DataSourceSpec{
+				TypeName: "rule_agent_counts",
+				Path:     "/management/v1/workspaces/{workspace_id}/rule-agent-counts",
+				Items:    "counts",
+				Filters:  []string{"kind"},
+				Schema:   datasource_rule_agent_counts.RuleAgentCountsDataSourceSchema,
 			})
 		},
 		func() datasource.DataSource {
