@@ -76,7 +76,7 @@ need `read`.
 |---|---|
 | `gen0sec_access_rule`, `gen0sec_access_rule_list`, `gen0sec_continent` | `access_rules:read` / `:write` / `:delete` |
 | `gen0sec_waf_rule`, `gen0sec_waf_rate_limit_rule`, `gen0sec_managed_waf_rule` | `waf:read` / `:write` / `:delete` |
-| `gen0sec_smart_firewall_rule`, `gen0sec_managed_smart_firewall_rule` | `smart_firewall_rules:read` / `:write` / `:delete` |
+| `gen0sec_smart_firewall_rule`, `gen0sec_managed_smart_firewall_rule`, `gen0sec_lateral_detections` | `smart_firewall_rules:read` / `:write` / `:delete` |
 | `gen0sec_firewall_rule` | `firewall_rules:read` / `:write` / `:delete` |
 | `gen0sec_managed_ids_rule` | `ids_rules:read` / `:write` / `:delete` |
 | `gen0sec_managed_fleet_ban_source`, `gen0sec_fleet_ban_policy` | `fleet_ban_policies:read` / `:write` / `:delete` |
