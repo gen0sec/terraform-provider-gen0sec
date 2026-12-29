@@ -60,6 +60,9 @@ func NewResource[M any](spec Spec) resource.Resource {
 	return &Resource[M]{spec: spec}
 }
 
+// Spec returns the resource's spec.
+func (r *Resource[M]) Spec() Spec { return r.spec }
+
 func (r *Resource[M]) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_" + r.spec.TypeName
 }
