@@ -14,3 +14,11 @@ resource "gen0sec_access_rule" "scanner" {
   action       = "block"
   tags         = [gen0sec_tag.scanners.name]
 }
+
+# A segment tag sends the rules that carry it to the agents that carry the same
+# tag. The name must be 1 to 64 characters of a-z, 0-9, _ and -.
+resource "gen0sec_tag" "eu_edge" {
+  workspace_id = var.workspace_id
+  name         = "eu-edge"
+  segment      = true
+}

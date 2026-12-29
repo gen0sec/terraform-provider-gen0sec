@@ -63,6 +63,11 @@ func TagsDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "The tag's name, as rules refer to it.",
 							MarkdownDescription: "The tag's name, as rules refer to it.",
 						},
+						"segment": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Whether this is a segment tag: rules that carry it go to the agents that carry the same tag. Only a name of 1 to 64 characters of a-z, 0-9, _ and - can be one.",
+							MarkdownDescription: "Whether this is a segment tag: rules that carry it go to the agents that carry the same tag. Only a name of 1 to 64 characters of a-z, 0-9, _ and - can be one.",
+						},
 						"slug": schema.StringAttribute{
 							Computed:            true,
 							Description:         "The name in lowercase with dashes, derived from it.",
@@ -229,6 +234,24 @@ func (t TagsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
+	segmentAttribute, ok := attributes["segment"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`segment is missing from object`)
+
+		return nil, diags
+	}
+
+	segmentVal, ok := segmentAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`segment expected to be basetypes.BoolValue, was: %T`, segmentAttribute))
+	}
+
 	slugAttribute, ok := attributes["slug"]
 
 	if !ok {
@@ -311,6 +334,7 @@ func (t TagsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 		Description: descriptionVal,
 		Id:          idVal,
 		Name:        nameVal,
+		Segment:     segmentVal,
 		Slug:        slugVal,
 		UpdatedAt:   updatedAtVal,
 		Version:     versionVal,
@@ -472,6 +496,24 @@ func NewTagsValue(attributeTypes map[string]attr.Type, attributes map[string]att
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
+	segmentAttribute, ok := attributes["segment"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`segment is missing from object`)
+
+		return NewTagsValueUnknown(), diags
+	}
+
+	segmentVal, ok := segmentAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`segment expected to be basetypes.BoolValue, was: %T`, segmentAttribute))
+	}
+
 	slugAttribute, ok := attributes["slug"]
 
 	if !ok {
@@ -554,6 +596,7 @@ func NewTagsValue(attributeTypes map[string]attr.Type, attributes map[string]att
 		Description: descriptionVal,
 		Id:          idVal,
 		Name:        nameVal,
+		Segment:     segmentVal,
 		Slug:        slugVal,
 		UpdatedAt:   updatedAtVal,
 		Version:     versionVal,
@@ -635,6 +678,7 @@ type TagsValue struct {
 	Description basetypes.StringValue `tfsdk:"description"`
 	Id          basetypes.StringValue `tfsdk:"id"`
 	Name        basetypes.StringValue `tfsdk:"name"`
+	Segment     basetypes.BoolValue   `tfsdk:"segment"`
 	Slug        basetypes.StringValue `tfsdk:"slug"`
 	UpdatedAt   basetypes.StringValue `tfsdk:"updated_at"`
 	Version     basetypes.Int64Value  `tfsdk:"version"`
@@ -643,7 +687,7 @@ type TagsValue struct {
 }
 
 func (v TagsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 9)
+	attrTypes := make(map[string]tftypes.Type, 10)
 
 	var val tftypes.Value
 	var err error
@@ -653,6 +697,7 @@ func (v TagsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["segment"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["slug"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["updated_at"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["version"] = basetypes.Int64Type{}.TerraformType(ctx)
@@ -662,7 +707,7 @@ func (v TagsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 9)
+		vals := make(map[string]tftypes.Value, 10)
 
 		val, err = v.Color.ToTerraformValue(ctx)
 
@@ -703,6 +748,14 @@ func (v TagsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 		}
 
 		vals["name"] = val
+
+		val, err = v.Segment.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["segment"] = val
 
 		val, err = v.Slug.ToTerraformValue(ctx)
 
@@ -771,6 +824,7 @@ func (v TagsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 		"description":  basetypes.StringType{},
 		"id":           basetypes.StringType{},
 		"name":         basetypes.StringType{},
+		"segment":      basetypes.BoolType{},
 		"slug":         basetypes.StringType{},
 		"updated_at":   basetypes.StringType{},
 		"version":      basetypes.Int64Type{},
@@ -793,6 +847,7 @@ func (v TagsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 			"description":  v.Description,
 			"id":           v.Id,
 			"name":         v.Name,
+			"segment":      v.Segment,
 			"slug":         v.Slug,
 			"updated_at":   v.UpdatedAt,
 			"version":      v.Version,
@@ -837,6 +892,10 @@ func (v TagsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.Segment.Equal(other.Segment) {
+		return false
+	}
+
 	if !v.Slug.Equal(other.Slug) {
 		return false
 	}
@@ -871,6 +930,7 @@ func (v TagsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		"description":  basetypes.StringType{},
 		"id":           basetypes.StringType{},
 		"name":         basetypes.StringType{},
+		"segment":      basetypes.BoolType{},
 		"slug":         basetypes.StringType{},
 		"updated_at":   basetypes.StringType{},
 		"version":      basetypes.Int64Type{},

@@ -51,6 +51,7 @@ Read-Only:
 - `description` (String) Free-text note.
 - `id` (String) Stable identifier. Never changes on update.
 - `name` (String) The tag's name, as rules refer to it.
+- `segment` (Boolean) Whether this is a segment tag: rules that carry it go to the agents that carry the same tag. Only a name of 1 to 64 characters of a-z, 0-9, _ and - can be one.
 - `slug` (String) The name in lowercase with dashes, derived from it.
 - `updated_at` (String) When the tag last changed (UTC).
 - `version` (Number) Increments on every change to the tag, from the API or the dashboard. Writes are checked against it, so a change made elsewhere is never silently overwritten.
