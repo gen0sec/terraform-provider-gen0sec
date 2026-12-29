@@ -37,4 +37,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          # goreleaser v2.18.3 needs a newer Go than go.mod; setup-go sets
+          # GOTOOLCHAIN=local, so let this step fetch the toolchain it needs.
+          # The provider binaries still build with the go.mod version.
+          GOTOOLCHAIN: auto
         run: go run github.com/goreleaser/goreleaser/v2@v2.18.3 release --clean
